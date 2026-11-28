@@ -74,6 +74,8 @@ def test_el_respaldo_viene_activado_y_sin_clave() -> None:
     entries = _entries(ENV_EXAMPLE)
     assert entries["LLM_PROVIDER"] == "gemini"
     assert entries["LLM_FALLBACK_PROVIDERS"] == "openai_compat"
+    # Con respaldo, sin reintentos: un fallo de Gemini pasa directo a NVIDIA.
+    assert entries["LLM_MAX_RETRIES"] == "0"
     assert entries["OPENAI_COMPAT_API_KEY"] == ""
     assert "build.nvidia.com" in ENV_EXAMPLE.read_text(encoding="utf-8")
 

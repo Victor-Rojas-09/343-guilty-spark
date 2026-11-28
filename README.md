@@ -177,7 +177,7 @@ Variables principales:
 | `OPENAI_COMPAT_*` | Proveedor compatible con OpenAI usado como respaldo (NVIDIA). |
 | `GEMINI_CHAT_MODEL` | Modelo de generación de Gemini. |
 | `LLM_TEMPERATURE` / `LLM_MAX_OUTPUT_TOKENS` | Creatividad y longitud máxima de la respuesta. |
-| `LLM_TIMEOUT_SECONDS` / `LLM_MAX_RETRIES` | Tiempo máximo y reintentos por llamada al modelo. |
+| `LLM_TIMEOUT_SECONDS` / `LLM_MAX_RETRIES` | Tiempo máximo y reintentos por llamada al modelo. `.env.example` trae `LLM_MAX_RETRIES=0` (recomendado con el respaldo activo); sin respaldo se puede subir a 2. |
 | `RETRIEVAL_TOP_K` | Fragmentos recuperados por pregunta. |
 | `RETRIEVAL_MIN_SIMILARITY` | Similitud coseno mínima (1 − distancia) para usar un fragmento. |
 | `RETRIEVAL_CATEGORIES` | CSV de categorías permitidas; vacío = todas. |
@@ -216,6 +216,11 @@ Chat sin configurar: El respaldo del chat 'openai_compat' (LLM_FALLBACK_PROVIDER
 ```
 
 y `POST /api/chat` responde `503 llm_not_configured` hasta corregirlo.
+
+Con el respaldo activo se recomienda `LLM_MAX_RETRIES=0` (el valor de
+`.env.example`): si Gemini falla, la petición pasa directamente a NVIDIA sin
+reintentos, sin sumar esperas ni gastar cuota de Gemini. Sin respaldo se puede
+subir a 2 para reintentar los fallos transitorios.
 
 Para desactivar el respaldo, deja la variable vacía en `.env`
 (`LLM_FALLBACK_PROVIDERS=`) y reinicia la API: el chat usará solo Gemini, como
