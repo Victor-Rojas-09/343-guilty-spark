@@ -1,0 +1,94 @@
+{
+  "date": "2026-11-28T16:31:26+00:00",
+  "git_commit": "212a6aa",
+  "mode": "gemini_con_respaldo",
+  "gemini_chat_model": "gemini-3.5-flash-lite",
+  "session_a": "3faf9c97-cfee-428f-b37a-c7f5ef15ff79",
+  "request": {
+    "message": "¿Y cómo se llamaba la nave de su tripulación?"
+  },
+  "status": 200,
+  "body": {
+    "reply": "Mis protocolos de contención no registran datos concluyentes sobre eso, Reclamador. Mis memorias fragmentarias sobre la tripulación a la que sirví tras los sucesos del Arca no contienen el nombre de dicha nave en los archivos disponibles. Quizá deba consultar los registros más profundos de la Biblioteca para rescatar ese dato.",
+    "mood": "thinking",
+    "sources": [
+      "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+      "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf"
+    ],
+    "audio_url": null,
+    "session_id": "cdf7b5f3-a771-4024-a742-24d8225ae2ab",
+    "source_details": [
+      {
+        "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+        "category": "history",
+        "page": 7,
+        "source_class": "canon",
+        "similarity": 0.702,
+        "work": null,
+        "edition": null,
+        "level": null,
+        "terminal": null,
+        "scene": null,
+        "speaker": null
+      },
+      {
+        "source": "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf",
+        "category": "dialogs",
+        "page": 4,
+        "source_class": "transcripciones",
+        "similarity": 0.692,
+        "work": null,
+        "edition": null,
+        "level": null,
+        "terminal": null,
+        "scene": null,
+        "speaker": null
+      }
+    ]
+  },
+  "model_calls": [
+    {
+      "provider": "gemini",
+      "n_messages": 2,
+      "roles": [
+        "system",
+        "human"
+      ],
+      "ok": true
+    }
+  ],
+  "calls_total": {
+    "gemini": 1,
+    "nvidia": 0,
+    "embeddings": 1
+  },
+  "db_b": [
+    {
+      "id": 49,
+      "role": "user",
+      "content": "¿Y cómo se llamaba la nave de su tripulación?",
+      "mood": null,
+      "prompt_version": null,
+      "model": null,
+      "n_sources": 0
+    },
+    {
+      "id": 50,
+      "role": "assistant",
+      "content": "Mis protocolos de contención no registran datos concluyentes sobre eso, Reclamad",
+      "mood": "thinking",
+      "prompt_version": "spark-v5",
+      "model": "gemini-3.5-flash-lite",
+      "n_sources": 2
+    }
+  ],
+  "db_a_count": 4,
+  "notes": {
+    "added_after_run": true,
+    "items": [
+      "B1 de MEM-02: sesión nueva con la misma pregunta que A2 de sessions_20261128T065503Z_spark-v5.json (sesión A), tras la pasada de evaluación.",
+      "Misma configuración que eval_20261128T162621Z_spark-v5.json (gemini-3.5-flash-lite con respaldo NVIDIA, timeout de Gemini 60 s, cooldown 0). Llamadas: 1 de chat a Gemini, 0 a NVIDIA, 1 embedding.",
+      "El modelo recibió solo [system, human]: sin historial de la sesión A, que sigue con 4 mensajes."
+    ]
+  }
+}

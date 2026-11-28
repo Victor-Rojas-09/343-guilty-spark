@@ -659,8 +659,9 @@ Cobertura de la Etapa 1:
     cada una, sin necesitar el respaldo.
   - Límite del plan gratuito (dato de AI Studio): 15 peticiones por minuto y
     500 por día, frente a 5 y 20 de `gemini-3.8-flash`.
-  - En esa evaluación aparecieron los cuatro moods (`idle`, `thinking`,
-    `enthusiastic` y `rampant`).
+  - Con la Lite aparecieron varios moods (`idle`, `thinking`,
+    `enthusiastic` y, en una pasada, `rampant`); no salen siempre todos. La
+    definición de los moods queda pendiente de acordar con el frontend.
   - Tiene versión fija, como antes: los alias `*-latest` cambian sin aviso y
     romperían la comparabilidad de las evaluaciones.
 
@@ -700,6 +701,63 @@ Cobertura de la Etapa 1:
   es limitada: una sola mini repetición de 5 preguntas con `spark-v5`, una
   tirada por pregunta, sin un efecto atribuible a la temperatura. Si las
   respuestas salen planas o repetitivas, súbela en `.env` (por ejemplo, a 1.0).
+
+---
+
+## Evidencia de la Etapa 2
+
+Informes versionados (generados el 28-11-2026):
+
+- [`reports/eval/eval_20261128T170408Z_spark-v5.json`](reports/eval/eval_20261128T170408Z_spark-v5.json):
+  evaluación de las 12 preguntas oficiales (`tests/eval/spark_questions.json`).
+- [`reports/eval/sessions_20261128T065503Z_spark-v5.json`](reports/eval/sessions_20261128T065503Z_spark-v5.json):
+  sesiones MEM-01/MEM-02 por `POST /api/chat` (sesión inexistente, A1 y A2 tras
+  un reinicio simulado del servicio).
+- [`reports/eval/sessions_b1_20261128T163126Z_spark-v5.json`](reports/eval/sessions_b1_20261128T163126Z_spark-v5.json):
+  turno B1 de MEM-02 (sesión nueva con la misma pregunta que A2).
+
+### Configuración
+
+- Chat: Gemini `gemini-3.5-flash-lite` como principal y NVIDIA
+  `mistralai/mistral-large-4-1t-a52b` como respaldo, activo por defecto.
+- `LLM_FALLBACK_TIMEOUT_SECONDS=30`, `LLM_PRIMARY_COOLDOWN_SECONDS=60`,
+  `LLM_MAX_RETRIES=0`; NVIDIA con `OPENAI_COMPAT_TIMEOUT_SECONDS=120` y
+  `OPENAI_COMPAT_TEMPERATURE=0.7`; prompt `spark-v5`; pausa de 15 s.
+- Commits relevantes: `2a151dc` (prompt `spark-v5`), `b2640a5` (respaldo
+  activo por defecto), `212a6aa` (temperatura del respaldo), `5a60171`
+  (rescate del JSON escrito como texto), `5826425` (modelo por defecto
+  `gemini-3.5-flash-lite`) y `b169bee` (`LLM_MAX_RETRIES=0`; commit de la
+  evaluación). La sesión A se ejecutó en `212a6aa` con NVIDIA como único
+  proveedor y B1 en `212a6aa` con `gemini-3.5-flash-lite` y respaldo.
+
+### Resultado
+
+- Evaluación: 12/12 comprobaciones automáticas; las 12 respuestas son de
+  `gemini-3.5-flash-lite`, en 0,9-1,5 s cada una, sin usar el respaldo.
+- MEM-01 demostrado: tras vaciar la caché del servicio, A2 recibe el historial
+  de A1 desde PostgreSQL y resuelve la referencia («Ace of Spades»).
+- MEM-02 demostrado: un `session_id` desconocido devuelve 404 sin llamadas al
+  modelo; en una sesión nueva (B1) el modelo recibe solo el mensaje actual, sin
+  el historial de A, y declara la laguna en lugar de responder.
+- Criterio «Gemini genera respuestas con la personalidad acordada»: cumplido
+  con limitaciones conocidas, tras revisión manual de las 12 respuestas.
+
+### Limitaciones conocidas
+
+- `protocolo`: omite que activar Halo elimina la vida de la galaxia (se
+  repite en las dos pasadas con la Lite).
+- `dialogo`: dice que los textos están «protegidos» y no nombra la obra ni el
+  nivel, aunque sí remite a la fuente original sin reproducir la transcripción.
+- `T2-02-localizador`: puede nombrar el nivel («The Library») sin el juego.
+- La Lite escribe el JSON `{reply, mood}` como texto en ~1 de cada 12 turnos;
+  se rescata con el parser tolerante y queda registrado como no estructurado.
+- Las respuestas de la Lite son más cortas y abstractas que las de NVIDIA.
+- NVIDIA es lento e inestable en el plan gratuito (de 10 a 90 s y timeouts
+  por encima de 120 s) y copia «Jefe Maestro» de los fragmentos.
+- Solo hay una tirada por pregunta y configuración: parte de la variación entre
+  pasadas es ruido.
+- La distribución de moods la decide el frontend (Etapa 3); la definición
+  actual de los moods del prompt no se ha cambiado.
 
 ---
 
