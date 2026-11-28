@@ -343,3 +343,106 @@ def test_modo_prompt_conserva_el_uso_de_tokens() -> None:
     usage = {"input_tokens": 10, "output_tokens": 5, "total_tokens": 15}
     output = parse_prompt_message(AIMessage(content=JSON_REPLY, usage_metadata=usage))
     assert output["raw"].usage_metadata["output_tokens"] == 5
+
+
+# --- Vía nativa: JSON escrito como texto ------------------------------------------
+
+# Caso real (pasada del 28-11 con gemini-3.5-flash-lite, pregunta «seguimiento»).
+GEMINI_FENCED_JSON = (
+    "```json\n"
+    "{\n"
+    '  "mood": "idle",\n'
+    '  "reply": "Mis registros señalan que la nave de Rion Forge y su tripulación '
+    "es la Ace of Spades, Reclamador. Un nombre curioso para una embarcación "
+    "destinada a surcar los confines estelares en busca de respuestas, "
+    '¿no le parece?"\n'
+    "}\n"
+    "```"
+)
+GEMINI_FENCED_REPLY = (
+    "Mis registros señalan que la nave de Rion Forge y su tripulación es la Ace "
+    "of Spades, Reclamador. Un nombre curioso para una embarcación destinada a "
+    "surcar los confines estelares en busca de respuestas, ¿no le parece?"
+)
+
+
+def _native_output(content: Any) -> dict[str, Any]:
+    # Lo que devuelve `with_structured_output(..., include_raw=True)` cuando el
+    # modelo no respeta el esquema y escribe texto.
+    return {"raw": AIMessage(content=content), "parsed": None, "parsing_error": None}
+
+
+def test_via_nativa_rescata_json_con_vallas() -> None:
+    details = parse_generation_details(_native_output(GEMINI_FENCED_JSON))
+
+    assert details.reply == GEMINI_FENCED_REPLY
+    assert "```" not in details.reply and '"mood"' not in details.reply
+    assert details.mood is Mood.IDLE
+    assert details.structured is False
+    assert (details.mood_raw, details.mood_corrected) == ("idle", False)
+
+
+def test_via_nativa_rescata_json_en_contenido_por_partes() -> None:
+    content = [{"type": "text", "text": GEMINI_FENCED_JSON}]
+    details = parse_generation_details(_native_output(content))
+
+    assert (details.reply, details.mood, details.structured) == (
+        GEMINI_FENCED_REPLY,
+        Mood.IDLE,
+        False,
+    )
+
+
+@pytest.mark.parametrize(
+    ("content", "mood", "mood_raw", "corrected"),
+    [
+        ('{"reply": "Hola.", "mood": "rampant"}', Mood.RAMPANT, "rampant", False),
+        (
+            '```\n{"reply": "Hola.", "mood": "furioso"}\n```',
+            Mood.THINKING,
+            "furioso",
+            True,
+        ),
+        ('Texto previo. {"reply": "Hola."}', Mood.THINKING, None, True),
+    ],
+)
+def test_via_nativa_json_sin_vallas_o_mood_invalido(
+    content: str, mood: Mood, mood_raw: str | None, corrected: bool
+) -> None:
+    details = parse_generation_details(_native_output(content))
+
+    assert (details.reply, details.mood, details.structured) == ("Hola.", mood, False)
+    assert (details.mood_raw, details.mood_corrected) == (mood_raw, corrected)
+
+
+def test_via_nativa_texto_libre_se_conserva_tal_cual() -> None:
+    details = parse_generation_details(_native_output("Saludos, Reclamador."))
+
+    assert details.reply == "Saludos, Reclamador."
+    assert (details.mood, details.structured) == (Mood.THINKING, False)
+    assert (details.mood_raw, details.mood_corrected) == (None, True)
+
+
+def test_via_nativa_sparkoutput_sigue_siendo_estructurada() -> None:
+    output = {
+        "raw": AIMessage(content=""),
+        "parsed": SparkOutput(reply="Hola.", mood="idle"),
+        "parsing_error": None,
+    }
+    details = parse_generation_details(output)
+    assert (details.reply, details.mood, details.structured) == (
+        "Hola.",
+        Mood.IDLE,
+        True,
+    )
+
+
+def test_cadena_nativa_no_devuelve_el_json_literal() -> None:
+    generator = RunnableLambda(lambda _: _native_output(GEMINI_FENCED_JSON))
+    chain = SparkRagChain(retrieve=lambda _: [CHUNK], generator=generator)
+
+    result = chain.invoke("¿Y cómo se llamaba la nave de su tripulación?")
+
+    assert result.reply == GEMINI_FENCED_REPLY
+    assert (result.mood, result.structured) == (Mood.IDLE, False)
+    assert (result.mood_raw, result.mood_corrected) == ("idle", False)

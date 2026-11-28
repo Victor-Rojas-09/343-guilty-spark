@@ -222,13 +222,30 @@ def _from_text(message: Any) -> ParsedOutput:
     )
 
 
+def _from_json_text(message: Any) -> ParsedOutput:
+    """Rescata el JSON escrito como texto en lugar de la salida estructurada.
+
+    Gemini (sobre todo los modelos Lite) a veces devuelve `{"reply", "mood"}`
+    como texto, a menudo entre vallas ```json, sin usar el esquema. Se aplica
+    el parser tolerante para no devolver el JSON literal al usuario; la
+    respuesta se marca como no estructurada para que quede registrado.
+    """
+    rescued = parse_json_reply(clean_model_text(_text_from_message(message)))
+    if rescued is None:
+        return _from_text(message)
+    mood, raw, corrected = _mood_fields(rescued.get("mood"))
+    return ParsedOutput(str(rescued["reply"]).strip(), mood, False, raw, corrected)
+
+
 def parse_generation_details(output: Any) -> ParsedOutput:
     """Normaliza la salida del modelo y conserva el mood en bruto.
 
     Acepta un `SparkOutput`, un diccionario `include_raw` de LangChain
     (`raw`/`parsed`/`parsing_error`) o un mensaje de chat simple. Una salida
     solo cuenta como estructurada si el `mood` es un valor exacto del enum,
-    tanto en la vía de herramienta como en la de JSON en el texto.
+    tanto en la vía de herramienta como en la de JSON en el texto. En la vía
+    nativa, un JSON escrito como texto se rescata pero nunca cuenta como
+    estructurado.
     """
     parsed = output
     if isinstance(output, dict) and "raw" in output:
@@ -253,7 +270,7 @@ def parse_generation_details(output: Any) -> ParsedOutput:
         if args.get("reply"):
             mood, raw, corrected = _mood_fields(args.get("mood"))
             return ParsedOutput(str(args["reply"]).strip(), mood, False, raw, corrected)
-    return _from_text(message)
+    return _from_json_text(message)
 
 
 def parse_generation(output: Any) -> tuple[str, Mood, bool]:
