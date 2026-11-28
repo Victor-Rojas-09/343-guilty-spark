@@ -545,7 +545,8 @@ python scripts/evaluate.py
 ```
 
 Entre pregunta y pregunta espera 15 s por defecto (`--pause`, mínimo 15) para
-no superar el límite de 5 peticiones por minuto del plan gratuito de Gemini.
+no superar el límite por minuto del plan gratuito de Gemini (15 peticiones en
+`gemini-3.5-flash-lite`, 5 en `gemini-3.8-flash`).
 
 El script usa la cadena RAG real con la cadena de chat configurada
 (`LLM_PROVIDER` y, si hay, `LLM_FALLBACK_PROVIDERS`), aplica comprobaciones
@@ -644,12 +645,26 @@ Cobertura de la Etapa 1:
 
 - **Etapa temporal del personaje:** Spark actual con memoria de toda su
   cronología (manual §2.5); la recuperación aporta el contexto histórico.
-- **Modelo de chat:** `gemini-3.8-flash`. `gemini-2.5-flash` devuelve 404 para
-  claves nuevas; `gemini-3.8-flash` es el modelo que recomienda la API, tiene
-  versión fija (a diferencia de los alias `*-latest`, que cambian sin aviso y
-  romperían la comparabilidad de las evaluaciones) y respeta la salida
-  estructurada. Su latencia es muy variable (medidas de 3 a 65 s), por eso
-  `LLM_TIMEOUT_SECONDS=90`. Se sobrescribe con `GEMINI_CHAT_MODEL` en `.env`.
+- **Modelo de chat:** `gemini-3.5-flash-lite` (desde el 28-11-2026; antes
+  `gemini-3.8-flash`). Motivos del cambio:
+  - El 28-11 `gemini-3.8-flash` estaba saturado: 503 («high demand») y
+    timeouts de ~88 s en todas las preguntas que se llegaron a lanzar
+    (`gemini-3.7-flash` también agotó 30 s en una llamada mínima).
+  - `gemini-3.5-flash-lite` respondió las 12 preguntas oficiales en 1-2 s
+    cada una, sin necesitar el respaldo.
+  - Límite del plan gratuito (dato de AI Studio): 15 peticiones por minuto y
+    500 por día, frente a 5 y 20 de `gemini-3.8-flash`.
+  - En esa evaluación aparecieron los cuatro moods (`idle`, `thinking`,
+    `enthusiastic` y `rampant`).
+  - Tiene versión fija, como antes: los alias `*-latest` cambian sin aviso y
+    romperían la comparabilidad de las evaluaciones.
+
+  A veces escribe el JSON `{reply, mood}` como texto en lugar de usar la
+  salida estructurada; se rescata con el parser tolerante y se registra como
+  no estructurada. Para volver al modelo anterior basta con
+  `GEMINI_CHAT_MODEL=gemini-3.8-flash` en `.env`. `gemini-2.5-flash` devuelve
+  404 para claves nuevas. `LLM_TIMEOUT_SECONDS=90` (sin respaldo) se fijó por
+  la latencia de `gemini-3.8-flash` (medidas de 3 a 65 s).
 - **Umbral de similitud:** `RETRIEVAL_MIN_SIMILARITY=0.68`. Con
   `gemini-embedding-001` las similitudes están comprimidas: en el corpus
   actual los fragmentos pertinentes puntúan ~0.69-0.86 y las consultas ajenas

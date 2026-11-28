@@ -294,7 +294,7 @@ def test_construye_principal_y_respaldo_en_orden() -> None:
     )
 
     assert built == ["gemini", "openai_compat"]
-    assert generator.models == ["gemini-3.8-flash", "nvidia:mistralai/modelo"]
+    assert generator.models == ["gemini-3.5-flash-lite", "nvidia:mistralai/modelo"]
     generation = generator.generate(MESSAGES)
     assert generation.reply == "respuesta de gemini"
     assert generation.structured_mode == "native"
@@ -328,7 +328,7 @@ def test_sin_respaldo_hay_un_solo_proveedor() -> None:
     generator = build_fallback_generator(
         _settings(), model_factory=lambda s, p: _fake_llm("x")
     )
-    assert generator.models == ["gemini-3.8-flash"]
+    assert generator.models == ["gemini-3.5-flash-lite"]
 
 
 def test_openai_compat_como_principal_no_construye_gemini() -> None:
@@ -358,7 +358,7 @@ def test_construye_modelos_reales_sin_red() -> None:
     generator = build_fallback_generator(
         _settings(llm_fallback_providers="openai_compat")
     )
-    assert generator.models == ["gemini-3.8-flash", "nvidia:mistralai/modelo"]
+    assert generator.models == ["gemini-3.5-flash-lite", "nvidia:mistralai/modelo"]
 
 
 # --- Integración con la cadena ---------------------------------------------------

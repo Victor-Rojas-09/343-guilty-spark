@@ -29,8 +29,9 @@ from spark_rag.rag.history import ChatTurn
 MIN_PAUSE_SECONDS = 15.0
 """Espera mínima entre llamadas reales a Gemini.
 
-El plan gratuito de `gemini-3.8-flash` admite 5 peticiones por minuto; 15 s de
-separación deja margen para un reintento interno del cliente.
+El plan gratuito de `gemini-3.5-flash-lite` admite 15 peticiones por minuto
+(5 en `gemini-3.8-flash`); 15 s de separación deja margen en ambos, incluso
+con un reintento.
 """
 
 

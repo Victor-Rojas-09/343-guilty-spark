@@ -53,7 +53,7 @@ class Settings(BaseSettings):
 
     # Modelo de chat (Etapa 2). El proveedor se resuelve en `rag/llm.py`.
     llm_provider: str = "gemini"
-    gemini_chat_model: str = "gemini-3.8-flash"
+    gemini_chat_model: str = "gemini-3.5-flash-lite"
     llm_temperature: float = Field(default=0.4, ge=0.0, le=2.0)
     llm_max_output_tokens: int = Field(default=1024, ge=64, le=65536)
     llm_timeout_seconds: float = Field(default=90.0, gt=0, le=600)

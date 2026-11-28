@@ -114,7 +114,7 @@ def test_gemini_se_construye_aunque_no_se_pueda_desactivar(
 ) -> None:
     monkeypatch.setattr("spark_rag.rag.llm.disable_internal_retry", lambda model: False)
     model = build_chat_model(_settings(gemini_api_key="k"))
-    assert model.model.endswith("gemini-3.8-flash")
+    assert model.model.endswith("gemini-3.5-flash-lite")
 
 
 FAKE_KEY = "nvapi-FAKEFAKEFAKEFAKE"
@@ -175,7 +175,7 @@ def test_proveedor_explicito_ignora_llm_provider() -> None:
     assert chat_model_name(settings, provider="openai_compat") == (
         "nvidia:deepseek-ai/modelo-falso"
     )
-    assert chat_model_name(settings) == "gemini-3.8-flash"
+    assert chat_model_name(settings) == "gemini-3.5-flash-lite"
 
 
 def test_openai_compat_sin_clave() -> None:
@@ -287,7 +287,7 @@ def test_parametros_de_generacion_para_el_informe() -> None:
 
     assert generation_settings(settings) == {
         "provider": "gemini",
-        "model": "gemini-3.8-flash",
+        "model": "gemini-3.5-flash-lite",
         "temperature": 0.4,
         "top_p": None,
         "structured_mode": "native",

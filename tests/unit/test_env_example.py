@@ -76,3 +76,13 @@ def test_el_respaldo_viene_activado_y_sin_clave() -> None:
     assert entries["LLM_FALLBACK_PROVIDERS"] == "openai_compat"
     assert entries["OPENAI_COMPAT_API_KEY"] == ""
     assert "build.nvidia.com" in ENV_EXAMPLE.read_text(encoding="utf-8")
+
+
+def test_modelo_de_gemini_por_defecto_coincide_en_todas_partes() -> None:
+    default = Settings.model_fields["gemini_chat_model"].default
+
+    assert default == "gemini-3.5-flash-lite"
+    assert _entries(ENV_EXAMPLE)["GEMINI_CHAT_MODEL"] == default
+    assert f"GEMINI_CHAT_MODEL: ${{GEMINI_CHAT_MODEL:-{default}}}" in (
+        COMPOSE.read_text(encoding="utf-8")
+    )

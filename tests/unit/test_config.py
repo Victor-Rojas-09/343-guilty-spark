@@ -37,7 +37,7 @@ def test_valores_por_defecto_de_etapa_2() -> None:
     settings = Settings(_env_file=None)
 
     assert settings.llm_provider == "gemini"
-    assert settings.gemini_chat_model == "gemini-3.8-flash"
+    assert settings.gemini_chat_model == "gemini-3.5-flash-lite"
     assert settings.retrieval_top_k == 5
     assert 0.0 <= settings.retrieval_min_similarity <= 1.0
     assert settings.retrieval_category_list == []
@@ -92,7 +92,7 @@ def test_env_file_sobrescribe_el_modelo_por_defecto(tmp_path: Path) -> None:
     )
     settings = Settings(_env_file=env_file)
 
-    assert Settings(_env_file=None).gemini_chat_model == "gemini-3.8-flash"
+    assert Settings(_env_file=None).gemini_chat_model == "gemini-3.5-flash-lite"
     assert settings.gemini_chat_model == "gemini-flash-latest"
     assert settings.llm_timeout_seconds == 45
 
