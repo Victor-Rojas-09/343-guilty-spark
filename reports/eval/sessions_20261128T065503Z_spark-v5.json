@@ -1,0 +1,323 @@
+{
+  "date": "2026-11-28T06:52:15+00:00",
+  "git_commit": "212a6aa",
+  "mode": "nvidia_only",
+  "chat_model": "openai_compat",
+  "history_limits": {
+    "chat_history_max_messages": 10,
+    "chat_history_max_chars": 6000
+  },
+  "steps": [
+    {
+      "step": "sesion_inexistente",
+      "request": {
+        "message": "¿Y cómo se llamaba la nave de su tripulación?",
+        "session_id": "4a84b773-83da-447e-b651-d5defb4cc57d"
+      },
+      "status": 404,
+      "body": {
+        "error": "session_not_found",
+        "detail": "La sesión indicada no existe. Inicia una conversación sin session_id."
+      },
+      "calls": {
+        "gemini": 0,
+        "nvidia": 0,
+        "embeddings": 0
+      },
+      "model_calls": []
+    },
+    {
+      "step": "A1",
+      "request": {
+        "message": "¿Quién es Rion Forge y qué relación tuvo contigo?"
+      },
+      "status": 200,
+      "body": {
+        "reply": "Rion Forge es la capitana de la nave *Ace of Spades*, una mujer de recursos que encontré tras mi destrucción en el Arca, ya asociado a un cuerpo Armiger. Nuestra relación comenzó en *Renegades* como un mero intercambio de objetivos: yo buscaba a la Librarian y ella y su tripulación me ayudaron a localizarla. Con el tiempo, ese vínculo se transformó en algo más genuino; en *Point of Light*, cuando la Librarian me reconoció como Chakas, tomé la decisión de quedarme con ellos y asumir nuevas responsabilidades junto a Bastion. Hoy la considero una amiga, Reclamador, aunque nuestros comienzos fueran puramente pragmáticos.",
+        "mood": "idle",
+        "sources": [
+          "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+          "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf"
+        ],
+        "audio_url": null,
+        "session_id": "3faf9c97-cfee-428f-b37a-c7f5ef15ff79",
+        "source_details": [
+          {
+            "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+            "category": "history",
+            "page": 4,
+            "source_class": "canon",
+            "similarity": 0.7259,
+            "work": null,
+            "edition": null,
+            "level": null,
+            "terminal": null,
+            "scene": null,
+            "speaker": null
+          },
+          {
+            "source": "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+            "category": "history",
+            "page": 1,
+            "source_class": "canon",
+            "similarity": 0.7073,
+            "work": null,
+            "edition": null,
+            "level": null,
+            "terminal": null,
+            "scene": null,
+            "speaker": null
+          },
+          {
+            "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+            "category": "history",
+            "page": 2,
+            "source_class": "canon",
+            "similarity": 0.7067,
+            "work": null,
+            "edition": null,
+            "level": null,
+            "terminal": null,
+            "scene": null,
+            "speaker": null
+          },
+          {
+            "source": "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+            "category": "history",
+            "page": 2,
+            "source_class": "canon",
+            "similarity": 0.6972,
+            "work": null,
+            "edition": null,
+            "level": null,
+            "terminal": null,
+            "scene": null,
+            "speaker": null
+          },
+          {
+            "source": "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf",
+            "category": "dialogs",
+            "page": 4,
+            "source_class": "transcripciones",
+            "similarity": 0.6958,
+            "work": null,
+            "edition": null,
+            "level": null,
+            "terminal": null,
+            "scene": null,
+            "speaker": null
+          }
+        ]
+      },
+      "calls": {
+        "gemini": 0,
+        "nvidia": 1,
+        "embeddings": 1
+      },
+      "model_calls": [
+        {
+          "provider": "nvidia",
+          "n_messages": 2,
+          "roles": [
+            "system",
+            "human"
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "step": "A2",
+      "request": {
+        "message": "¿Y cómo se llamaba la nave de su tripulación?",
+        "session_id": "3faf9c97-cfee-428f-b37a-c7f5ef15ff79"
+      },
+      "status": 200,
+      "body": {
+        "reply": "La nave de Rion Forge y su tripulación es la *Ace of Spades*, Reclamador. Fue a bordo de esa nave donde, tras mi destrucción en el Arca, comencé a forjar los vínculos que hoy aprecio.",
+        "mood": "idle",
+        "sources": [
+          "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+          "community/07_Analisis_de_debates_comunitarios.pdf"
+        ],
+        "audio_url": null,
+        "session_id": "3faf9c97-cfee-428f-b37a-c7f5ef15ff79",
+        "source_details": [
+          {
+            "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+            "category": "history",
+            "page": 4,
+            "source_class": "canon",
+            "similarity": 0.7332,
+            "work": null,
+            "edition": null,
+            "level": null,
+            "terminal": null,
+            "scene": null,
+            "speaker": null
+          },
+          {
+            "source": "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+            "category": "history",
+            "page": 2,
+            "source_class": "canon",
+            "similarity": 0.7261,
+            "work": null,
+            "edition": null,
+            "level": null,
+            "terminal": null,
+            "scene": null,
+            "speaker": null
+          },
+          {
+            "source": "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+            "category": "history",
+            "page": 1,
+            "source_class": "canon",
+            "similarity": 0.7173,
+            "work": null,
+            "edition": null,
+            "level": null,
+            "terminal": null,
+            "scene": null,
+            "speaker": null
+          },
+          {
+            "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+            "category": "history",
+            "page": 2,
+            "source_class": "canon",
+            "similarity": 0.7103,
+            "work": null,
+            "edition": null,
+            "level": null,
+            "terminal": null,
+            "scene": null,
+            "speaker": null
+          },
+          {
+            "source": "community/07_Analisis_de_debates_comunitarios.pdf",
+            "category": "community",
+            "page": 1,
+            "source_class": "comunidad",
+            "similarity": 0.708,
+            "work": null,
+            "edition": null,
+            "level": null,
+            "terminal": null,
+            "scene": null,
+            "speaker": null
+          }
+        ]
+      },
+      "calls": {
+        "gemini": 0,
+        "nvidia": 1,
+        "embeddings": 1
+      },
+      "model_calls": [
+        {
+          "provider": "nvidia",
+          "n_messages": 4,
+          "roles": [
+            "system",
+            "human",
+            "ai",
+            "human"
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "step": "B1",
+      "request": {
+        "message": "¿Y cómo se llamaba la nave de su tripulación?"
+      },
+      "status": 503,
+      "body": {
+        "error": "llm_unavailable",
+        "detail": "El modelo de conversación no está disponible. Inténtalo más tarde."
+      },
+      "calls": {
+        "gemini": 0,
+        "nvidia": 1,
+        "embeddings": 1
+      },
+      "model_calls": [
+        {
+          "provider": "nvidia",
+          "n_messages": 2,
+          "roles": [
+            "system",
+            "human"
+          ],
+          "error": "APITimeoutError",
+          "kind": "timeout",
+          "text": "APITimeoutError: Request timed out."
+        }
+      ]
+    }
+  ],
+  "db": {
+    "A": {
+      "session_id": "3faf9c97-cfee-428f-b37a-c7f5ef15ff79",
+      "messages": [
+        {
+          "id": 45,
+          "role": "user",
+          "content": "¿Quién es Rion Forge y qué relación tuvo contigo?",
+          "mood": null,
+          "prompt_version": null,
+          "model": null,
+          "n_sources": 0
+        },
+        {
+          "id": 46,
+          "role": "assistant",
+          "content": "Rion Forge es la capitana de la nave *Ace of Spades*, una mujer de recursos que ",
+          "mood": "idle",
+          "prompt_version": "spark-v5",
+          "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+          "n_sources": 5
+        },
+        {
+          "id": 47,
+          "role": "user",
+          "content": "¿Y cómo se llamaba la nave de su tripulación?",
+          "mood": null,
+          "prompt_version": null,
+          "model": null,
+          "n_sources": 0
+        },
+        {
+          "id": 48,
+          "role": "assistant",
+          "content": "La nave de Rion Forge y su tripulación es la *Ace of Spades*, Reclamador. Fue a ",
+          "mood": "idle",
+          "prompt_version": "spark-v5",
+          "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+          "n_sources": 5
+        }
+      ]
+    }
+  },
+  "calls_total": {
+    "gemini": 0,
+    "nvidia": 3,
+    "embeddings": 3
+  },
+  "notes": {
+    "added_after_run": true,
+    "items": [
+      "Prueba de sesiones MEM-01/MEM-02 por POST /api/chat (app real con TestClient y PostgreSQL), commit 212a6aa, prompt spark-v5.",
+      "NVIDIA como único proveedor de chat (LLM_PROVIDER=openai_compat, sin respaldo, LLM_MAX_RETRIES=0, OPENAI_COMPAT_TIMEOUT_SECONDS=120, temperatura 0.7, top_p 0.95). 0 llamadas de chat a Gemini.",
+      "Llamadas: 3 de chat a NVIDIA y 3 embeddings de Gemini (máximo autorizado). La sesión inexistente devolvió 404 sin llamadas.",
+      "Entre A1 y A2 se vació la caché del servicio (simula un reinicio): el historial de A2 solo pudo venir de PostgreSQL.",
+      "B1 agotó el timeout de NVIDIA (120 s) y devolvió 503 llm_unavailable; no se guardó nada de B (comportamiento esperado). El modelo recibió en B1 solo [system, human]: sin historial de A.",
+      "Revisión manual pendiente."
+    ]
+  }
+}

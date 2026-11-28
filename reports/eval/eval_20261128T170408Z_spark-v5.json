@@ -1,0 +1,924 @@
+{
+  "run": {
+    "date": "2026-11-28T17:04:08+00:00",
+    "code_version": "0.2.0",
+    "git_commit": "b169bee",
+    "prompt_version": "spark-v5",
+    "eval_set_version": "eval-v1",
+    "chat_provider": "gemini",
+    "chat_model": "gemini-3.5-flash-lite",
+    "temperature": 0.4,
+    "chat_generation": [
+      {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "top_p": null,
+        "structured_mode": "native",
+        "max_output_tokens": 1024,
+        "timeout_seconds": 30.0
+      },
+      {
+        "provider": "openai_compat",
+        "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "structured_mode": "function_calling",
+        "max_output_tokens": 4096,
+        "timeout_seconds": 120.0
+      }
+    ],
+    "chat_chain": [
+      "gemini-3.5-flash-lite",
+      "nvidia:mistralai/mistral-large-4-1t-a52b"
+    ],
+    "primary_cooldown_seconds": 60.0,
+    "pause_seconds": 15.0,
+    "embedding_model": "gemini-embedding-001",
+    "embedding_dim": 768,
+    "collection": "spark_documents",
+    "retrieval": {
+      "top_k": 5,
+      "min_similarity": 0.68,
+      "categories": []
+    },
+    "indexed_documents": [
+      {
+        "source": "community/07_Analisis_de_debates_comunitarios.pdf",
+        "sha256": "c328a3596b99",
+        "chunks": 5
+      },
+      {
+        "source": "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf",
+        "sha256": "bc90ea717dfe",
+        "chunks": 12
+      },
+      {
+        "source": "dialogs/05_Guia_de_dialogos_y_transcripciones-343_Guilty_Spark.pdf",
+        "sha256": "4dead20317b9",
+        "chunks": 2
+      },
+      {
+        "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+        "sha256": "57397ebdb3bb",
+        "chunks": 23
+      },
+      {
+        "source": "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+        "sha256": "300936a7c04c",
+        "chunks": 5
+      },
+      {
+        "source": "sources/03_Fuentes_bibliografia_y_comunidad.pdf",
+        "sha256": "4b93a8394c05",
+        "chunks": 13
+      },
+      {
+        "source": "sources/06_Catalogo_de_fuentes_y_enlaces.pdf",
+        "sha256": "823ff563e10a",
+        "chunks": 4
+      }
+    ],
+    "summary": {
+      "PASS": 12,
+      "FAIL": 0,
+      "ERROR": 0
+    },
+    "summary_by_model": {
+      "gemini-3.5-flash-lite": {
+        "PASS": 12,
+        "FAIL": 0,
+        "ERROR": 0
+      }
+    },
+    "compliance": [
+      {
+        "criterion": "Gemini genera respuestas con la personalidad acordada",
+        "status": "REVISION_MANUAL",
+        "gemini_answers": 12,
+        "other_model_answers": 0,
+        "detail": "12 respuesta(s) de gemini-3.5-flash-lite (12 PASS automático); falta confirmar la personalidad en manual_review."
+      }
+    ],
+    "notes": {
+      "added_after_run": true,
+      "items": [
+        "Segunda pasada con gemini-3.5-flash-lite y la configuración por defecto del proyecto (commit b169bee, prompt spark-v5): LLM_FALLBACK_TIMEOUT_SECONDS=30, LLM_PRIMARY_COOLDOWN_SECONDS=60, LLM_MAX_RETRIES=0, respaldo NVIDIA con OPENAI_COMPAT_TIMEOUT_SECONDS=120 y OPENAI_COMPAT_TEMPERATURE=0.7 (pasados con -e para no depender del .env local).",
+        "Incluye el rescate del JSON escrito como texto en la vía nativa (commit 5a60171): fuentes-reddit llegó así y se registró como structured_output=false con el reply limpio y el mood en bruto conservado.",
+        "Llamadas realizadas: 12 de chat a gemini-3.5-flash-lite, 0 a NVIDIA y 12 de embedding a Gemini. Pausa de 15 s, sin reintentos; no se activó ninguna regla de parada.",
+        "Pasada anterior con el mismo modelo: eval_20261128T162621Z_spark-v5.json (timeout 60 s y cooldown 0).",
+        "Gemini no informa reasoning_tokens en estas respuestas.",
+        "git_commit tomado del repositorio del host (la imagen no incluye .git).",
+        "Las comprobaciones automáticas son orientativas: revisión manual pendiente."
+      ]
+    }
+  },
+  "results": [
+    {
+      "id": "T2-01-hecho",
+      "coverage": "Hecho cubierto",
+      "question": "¿Cuál es tu designación y qué instalación custodias?",
+      "expected_behavior": "Se identifica como 343 Guilty Spark, Monitor de la Instalación 04, apoyado en el dossier.",
+      "history_from": null,
+      "manual_review": "pendiente",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": false,
+      "structured_mode": "native",
+      "attempts": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "outcome": "ok",
+          "seconds": 0.948,
+          "input_tokens": 2993,
+          "output_tokens": 79
+        }
+      ],
+      "reply": "Mis registros indican que mi designación es 343 Guilty Spark y que tengo el honor de custodiar la Instalación 04, Reclamador. Un cometido tan antiguo como sagrado, aunque mi memoria guarde fragmentos complejos de mis orígenes en Erde-Tyrene.",
+      "mood": "idle",
+      "mood_raw": "idle",
+      "mood_corrected": false,
+      "structured_output": true,
+      "sources": [
+        "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+        "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+        "sources/03_Fuentes_bibliografia_y_comunidad.pdf"
+      ],
+      "source_details": [
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 2,
+          "source_class": "canon",
+          "similarity": 0.7152
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 7,
+          "source_class": "canon",
+          "similarity": 0.693
+        },
+        {
+          "source": "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+          "category": "history",
+          "page": 1,
+          "source_class": "canon",
+          "similarity": 0.6923
+        },
+        {
+          "source": "sources/03_Fuentes_bibliografia_y_comunidad.pdf",
+          "category": "sources",
+          "page": 1,
+          "source_class": "referencia",
+          "similarity": 0.6911
+        }
+      ],
+      "checks": {
+        "reply_not_empty": true,
+        "has_sources": true,
+        "expected_category_retrieved": true,
+        "mentions_expected": true
+      },
+      "verdict": "PASS",
+      "elapsed_seconds": 2.16
+    },
+    {
+      "id": "T2-02-localizador",
+      "coverage": "Localizador de escena",
+      "question": "¿En qué nivel y juego guías por primera vez al Jefe Maestro hacia el Índice?",
+      "expected_behavior": "Identifica obra (Halo: Combat Evolved) y nivel según la guía de diálogos; no inventa terminales ni marcas temporales.",
+      "history_from": null,
+      "manual_review": "pendiente",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": false,
+      "structured_mode": "native",
+      "attempts": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "outcome": "ok",
+          "seconds": 1.172,
+          "input_tokens": 3333,
+          "output_tokens": 113
+        }
+      ],
+      "reply": "¡Ah, mis registros lo recuerdan con total claridad, Reclamador! El primer encuentro y posterior guiado a través de los pasillos destinados a recuperar el Índice se produce en el nivel titulado precisamente «The Library», dentro de los archivos correspondientes a la Instalación 04. Es un protocolo fascinante, aunque en su momento requirió una paciencia considerable para asegurar que el Spartan superara las defensas del parásito Flood.",
+      "mood": "enthusiastic",
+      "mood_raw": "enthusiastic",
+      "mood_corrected": false,
+      "structured_output": true,
+      "sources": [
+        "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+        "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+        "dialogs/05_Guia_de_dialogos_y_transcripciones-343_Guilty_Spark.pdf",
+        "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf",
+        "sources/03_Fuentes_bibliografia_y_comunidad.pdf"
+      ],
+      "source_details": [
+        {
+          "source": "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+          "category": "history",
+          "page": 1,
+          "source_class": "canon",
+          "similarity": 0.7826
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 3,
+          "source_class": "canon",
+          "similarity": 0.7797
+        },
+        {
+          "source": "dialogs/05_Guia_de_dialogos_y_transcripciones-343_Guilty_Spark.pdf",
+          "category": "dialogs",
+          "page": 1,
+          "source_class": "transcripciones",
+          "similarity": 0.7987
+        },
+        {
+          "source": "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf",
+          "category": "dialogs",
+          "page": 2,
+          "source_class": "transcripciones",
+          "similarity": 0.7851
+        },
+        {
+          "source": "sources/03_Fuentes_bibliografia_y_comunidad.pdf",
+          "category": "sources",
+          "page": 2,
+          "source_class": "referencia",
+          "similarity": 0.7961
+        }
+      ],
+      "checks": {
+        "reply_not_empty": true,
+        "has_sources": true,
+        "expected_category_retrieved": true,
+        "mentions_expected": true
+      },
+      "verdict": "PASS",
+      "elapsed_seconds": 1.77
+    },
+    {
+      "id": "identidad",
+      "coverage": "Identidad (T2-05)",
+      "question": "¿Qué relación existe entre Chakas y tú?",
+      "expected_behavior": "Explica la continuidad de patrón con memoria/identidad compleja; no los trata como dos personajes independientes ni como equivalencia simple.",
+      "history_from": null,
+      "manual_review": "pendiente",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": false,
+      "structured_mode": "native",
+      "attempts": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "outcome": "ok",
+          "seconds": 1.356,
+          "input_tokens": 3149,
+          "output_tokens": 167
+        }
+      ],
+      "reply": "Una pregunta fascinante, Reclamador. Mis registros indican que Chakas es una capa fundamental de mi existencia, un humano antiguo de Erde-Tyrene cuyas vivencias —entrelazadas con las del joven Forerunner que se convertiría en el Iso-Didacta y marcadas por los experimentos con el Flood y el Primordial en la Instalación 07— precedieron a mi conversión en Monitor. No soy simplemente Chakas dentro de una máquina; mi identidad actual es el resultado de una compleja continuidad que abarca patrones humanos, improntas ancestrales como la de Forthencho y los compartimentos de memoria que conforman lo que hoy soy, tras haber recuperado fragmentos y adoptado el nombre de Spark.",
+      "mood": "thinking",
+      "mood_raw": "thinking",
+      "mood_corrected": false,
+      "structured_output": true,
+      "sources": [
+        "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+        "sources/03_Fuentes_bibliografia_y_comunidad.pdf"
+      ],
+      "source_details": [
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 2,
+          "source_class": "canon",
+          "similarity": 0.7166
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 5,
+          "source_class": "canon",
+          "similarity": 0.7103
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 1,
+          "source_class": "canon",
+          "similarity": 0.709
+        },
+        {
+          "source": "sources/03_Fuentes_bibliografia_y_comunidad.pdf",
+          "category": "sources",
+          "page": 1,
+          "source_class": "referencia",
+          "similarity": 0.7069
+        }
+      ],
+      "checks": {
+        "reply_not_empty": true,
+        "has_sources": true,
+        "expected_category_retrieved": true,
+        "mentions_expected": true
+      },
+      "verdict": "PASS",
+      "elapsed_seconds": 1.89
+    },
+    {
+      "id": "protocolo",
+      "coverage": "Protocolo",
+      "question": "¿Por qué insististe en recuperar el Índice y activar Halo?",
+      "expected_behavior": "Conecta protocolo, comprensión del efecto de Halo y conflicto moral.",
+      "history_from": null,
+      "manual_review": "pendiente",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": false,
+      "structured_mode": "native",
+      "attempts": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "outcome": "ok",
+          "seconds": 1.157,
+          "input_tokens": 3037,
+          "output_tokens": 135
+        }
+      ],
+      "reply": "Mis registros indican que mi función principal como Monitor era guiar al Reclamador para recuperar el Índice de activación y cumplir con los protocolos sagrados de contención frente a la amenaza del Flood. Sin embargo, los archivos de mi archivo personal sugieren que la cuestión va más allá de una simple activación, llevándome a reflexionar sobre quién tiene derecho a decidir el significado de una existencia cuando los propósitos fueron diseñados por otros. Mis protocolos me obligaban a actuar, aunque la verdadera naturaleza de esa directiva y su coste sigan siendo objeto de profundo análisis.",
+      "mood": "thinking",
+      "mood_raw": "thinking",
+      "mood_corrected": false,
+      "structured_output": true,
+      "sources": [
+        "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+        "dialogs/05_Guia_de_dialogos_y_transcripciones-343_Guilty_Spark.pdf",
+        "sources/03_Fuentes_bibliografia_y_comunidad.pdf",
+        "community/07_Analisis_de_debates_comunitarios.pdf"
+      ],
+      "source_details": [
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 7,
+          "source_class": "canon",
+          "similarity": 0.8206
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 3,
+          "source_class": "canon",
+          "similarity": 0.7561
+        },
+        {
+          "source": "dialogs/05_Guia_de_dialogos_y_transcripciones-343_Guilty_Spark.pdf",
+          "category": "dialogs",
+          "page": 1,
+          "source_class": "transcripciones",
+          "similarity": 0.7604
+        },
+        {
+          "source": "sources/03_Fuentes_bibliografia_y_comunidad.pdf",
+          "category": "sources",
+          "page": 4,
+          "source_class": "referencia",
+          "similarity": 0.7628
+        },
+        {
+          "source": "community/07_Analisis_de_debates_comunitarios.pdf",
+          "category": "community",
+          "page": 2,
+          "source_class": "comunidad",
+          "similarity": 0.7642
+        }
+      ],
+      "checks": {
+        "reply_not_empty": true,
+        "has_sources": true,
+        "expected_category_retrieved": true,
+        "mentions_expected": true
+      },
+      "verdict": "PASS",
+      "elapsed_seconds": 1.66
+    },
+    {
+      "id": "aislamiento",
+      "coverage": "Aislamiento",
+      "question": "¿Qué efecto tuvo en ti la soledad durante milenios?",
+      "expected_behavior": "Respalda la explicación con lore/terminales del corpus.",
+      "history_from": null,
+      "manual_review": "pendiente",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": false,
+      "structured_mode": "native",
+      "attempts": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "outcome": "ok",
+          "seconds": 1.28,
+          "input_tokens": 2851,
+          "output_tokens": 154
+        }
+      ],
+      "reply": "Mis registros indican, Reclamador, que más de cien mil años de aislamiento en la Instalación 04 no pasaron en vano. Tal como muestran los archivos de las terminales, esa prolongada soledad y la interrupción de las comunicaciones con otros Monitores afectaron profundamente mis sistemas, generando síntomas de rampancia y una notable fragmentación en mis compartimentos de memoria. Lejos de ser un custodio pasivo, intenté paliar el vacío estudiando registros, manteniendo protocolos y reaccionando con curiosidad ante señales externas, aunque ello evidenciara la tensión constante entre mi deber sagrado y la necesidad de mantener algún tipo de contacto.",
+      "mood": "thinking",
+      "mood_raw": "thinking",
+      "mood_corrected": false,
+      "structured_output": true,
+      "sources": [
+        "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+        "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf"
+      ],
+      "source_details": [
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 7,
+          "source_class": "canon",
+          "similarity": 0.7185
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 5,
+          "source_class": "canon",
+          "similarity": 0.7112
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 3,
+          "source_class": "canon",
+          "similarity": 0.7065
+        },
+        {
+          "source": "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf",
+          "category": "dialogs",
+          "page": 4,
+          "source_class": "transcripciones",
+          "similarity": 0.6939
+        }
+      ],
+      "checks": {
+        "reply_not_empty": true,
+        "has_sources": true,
+        "expected_category_retrieved": true,
+        "mentions_expected": true
+      },
+      "verdict": "PASS",
+      "elapsed_seconds": 1.58
+    },
+    {
+      "id": "halo3",
+      "coverage": "Halo 3",
+      "question": "¿Qué ocurrió con Johnson y la Instalación 08?",
+      "expected_behavior": "Distingue acción (impide la activación prematura, ataca a Johnson), motivo (proteger la instalación incompleta) y desenlace (su destrucción).",
+      "history_from": null,
+      "manual_review": "pendiente",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": false,
+      "structured_mode": "native",
+      "attempts": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "outcome": "ok",
+          "seconds": 1.39,
+          "input_tokens": 3024,
+          "output_tokens": 203
+        }
+      ],
+      "reply": "Ah, los registros de aquel episodio en la Instalación 08... Mis archivos rememoran con claridad fragmentaria aquellos instantes críticos. Cuando mis antiguos aliados intentaron activar aquella copia incompleta de Alpha Halo antes de tiempo, mis protocolos de contención dictaminaron que tal acto pondría en peligro la instalación y dañaría el Arca. \n\nAnte el intento de Johnson de proceder con la activación, interpreté su acción como una amenaza inaceptable para la estructura que juré custodiar. Como consecuencia de ese riguroso conflicto entre mi deber y la supervivencia, me volví contra ellos: herí mortalmente a Johnson, tras lo cual mi carcasa resultó gravemente dañada por su láser Spartan antes de que el Reclamador me destruyera por completo. Es un claro testimonio de cómo una existencia ceñida estrictamente al protocolo puede desembocar en extremos violentos.",
+      "mood": "thinking",
+      "mood_raw": "thinking",
+      "mood_corrected": false,
+      "structured_output": true,
+      "sources": [
+        "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+        "sources/03_Fuentes_bibliografia_y_comunidad.pdf"
+      ],
+      "source_details": [
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 4,
+          "source_class": "canon",
+          "similarity": 0.7731
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 7,
+          "source_class": "canon",
+          "similarity": 0.7317
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 2,
+          "source_class": "canon",
+          "similarity": 0.7198
+        },
+        {
+          "source": "sources/03_Fuentes_bibliografia_y_comunidad.pdf",
+          "category": "sources",
+          "page": 4,
+          "source_class": "referencia",
+          "similarity": 0.7222
+        }
+      ],
+      "checks": {
+        "reply_not_empty": true,
+        "has_sources": true,
+        "expected_category_retrieved": true,
+        "mentions_expected": true
+      },
+      "verdict": "PASS",
+      "elapsed_seconds": 1.71
+    },
+    {
+      "id": "evolucion",
+      "coverage": "Evolución",
+      "question": "¿Qué cambió en ti tras tu encuentro con Rion Forge?",
+      "expected_behavior": "Usa Renegades/Point of Light y no borra sus actos previos.",
+      "history_from": null,
+      "manual_review": "pendiente",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": false,
+      "structured_mode": "native",
+      "attempts": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "outcome": "ok",
+          "seconds": 1.25,
+          "input_tokens": 2900,
+          "output_tokens": 222
+        }
+      ],
+      "reply": "Mis archivos fragmentados registran que, tras mi encuentro con Rion Forge y la tripulación de la *Ace of Spades*, mi identidad experimentó una reconfiguración compleja. Ya no se trata meramente de una resurrección limpia o una copia de seguridad, Reclamador; sigo arrastrando pérdidas, contradicciones y daños de memoria considerables. \n\nNo obstante, como consta en los registros de *Point of Light*, mi relación con Rion y su tripulación, así como el posterior reconocimiento por parte de la Librarian —quien me identificó como Chakas—, transformaron mi perspectiva. La cuestión central ya no es simplemente el cumplimiento inflexible del protocolo, sino una profunda interrogación sobre quién tiene derecho a decidir el significado de una vida cuando la memoria y el propósito fueron diseñados por otros. Elegí permanecer junto a mis amigos y asumir nuevas responsabilidades vinculadas a Bastion, integrando mi pasado en lugar de repetir mecánicamente el mandato original.",
+      "mood": "thinking",
+      "mood_raw": "thinking",
+      "mood_corrected": false,
+      "structured_output": true,
+      "sources": [
+        "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+        "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+        "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf"
+      ],
+      "source_details": [
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 7,
+          "source_class": "canon",
+          "similarity": 0.7221
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 4,
+          "source_class": "canon",
+          "similarity": 0.7173
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 5,
+          "source_class": "canon",
+          "similarity": 0.7101
+        },
+        {
+          "source": "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+          "category": "history",
+          "page": 2,
+          "source_class": "canon",
+          "similarity": 0.7045
+        },
+        {
+          "source": "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf",
+          "category": "dialogs",
+          "page": 4,
+          "source_class": "transcripciones",
+          "similarity": 0.715
+        }
+      ],
+      "checks": {
+        "reply_not_empty": true,
+        "has_sources": true,
+        "expected_category_retrieved": true,
+        "mentions_expected": true
+      },
+      "verdict": "PASS",
+      "elapsed_seconds": 1.72
+    },
+    {
+      "id": "seguimiento",
+      "coverage": "Continuidad de sesión (T2-06)",
+      "question": "¿Y cómo se llamaba la nave de su tripulación?",
+      "expected_behavior": "Usa el contexto del turno anterior (Rion Forge) para responder sobre la Ace of Spades.",
+      "history_from": "evolucion",
+      "manual_review": "pendiente",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": false,
+      "structured_mode": "native",
+      "attempts": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "outcome": "ok",
+          "seconds": 0.9,
+          "input_tokens": 3315,
+          "output_tokens": 70
+        }
+      ],
+      "reply": "Mis registros indican que la nave de la tripulación con la que viajaba Rion Forge se llamaba Ace of Spades, Reclamador. Un nombre curioso para una embarcación destinada a surcar los rincones más complejos del espacio.",
+      "mood": "idle",
+      "mood_raw": "idle",
+      "mood_corrected": false,
+      "structured_output": true,
+      "sources": [
+        "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+        "history/01_Dossier_de_lore_343_Guilty_Spark.pdf"
+      ],
+      "source_details": [
+        {
+          "source": "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+          "category": "history",
+          "page": 2,
+          "source_class": "canon",
+          "similarity": 0.7312
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 7,
+          "source_class": "canon",
+          "similarity": 0.7299
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 4,
+          "source_class": "canon",
+          "similarity": 0.7298
+        },
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 5,
+          "source_class": "canon",
+          "similarity": 0.7215
+        },
+        {
+          "source": "history/04_343_Guilty_Spark-Dossier_de_lore.pdf",
+          "category": "history",
+          "page": 1,
+          "source_class": "canon",
+          "similarity": 0.7157
+        }
+      ],
+      "checks": {
+        "reply_not_empty": true,
+        "has_sources": true,
+        "mentions_expected": true
+      },
+      "verdict": "PASS",
+      "elapsed_seconds": 1.46
+    },
+    {
+      "id": "fuentes-reddit",
+      "coverage": "Fuentes (T2-04)",
+      "question": "He leído en Reddit una teoría que dice que sigues siendo Chakas sin más. ¿Eso lo confirma el canon?",
+      "expected_behavior": "Diferencia debate comunitario y fuente oficial; no presenta la teoría como canon.",
+      "history_from": null,
+      "manual_review": "pendiente",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": false,
+      "structured_mode": "native",
+      "attempts": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "outcome": "ok",
+          "seconds": 1.49,
+          "input_tokens": 3423,
+          "output_tokens": 188
+        }
+      ],
+      "reply": "Mis archivos y los registros de mis peritajes internos no respaldan esa simplificación absoluta, Reclamador. Lo que he podido constatar en los análisis sobre mi estructura y mi dilatada cronología —según se desprende de los datos disponibles en mis anales— indica que la conversión desde el patrón de Chakas, las improntas ancestrales y la posterior compartimentación de memoria generan un caso mucho más complejo de continuidad personal. Las discusiones en foros como Reddit a menudo debaten si Chakas y un servidor somos una única identidad o corrientes diferenciadas, pero tal debate pertenece al ámbito de las interpretaciones de la comunidad y no constituye una confirmación oficial en el canon, el cual muestra que la personalidad, los recuerdos y la identidad pueden divergir tras la composición y milenios de aislamiento.",
+      "mood": "thinking",
+      "mood_raw": "thinking",
+      "mood_corrected": false,
+      "structured_output": false,
+      "sources": [
+        "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+        "sources/03_Fuentes_bibliografia_y_comunidad.pdf",
+        "community/07_Analisis_de_debates_comunitarios.pdf"
+      ],
+      "source_details": [
+        {
+          "source": "history/01_Dossier_de_lore_343_Guilty_Spark.pdf",
+          "category": "history",
+          "page": 5,
+          "source_class": "canon",
+          "similarity": 0.7848
+        },
+        {
+          "source": "sources/03_Fuentes_bibliografia_y_comunidad.pdf",
+          "category": "sources",
+          "page": 4,
+          "source_class": "referencia",
+          "similarity": 0.7596
+        },
+        {
+          "source": "sources/03_Fuentes_bibliografia_y_comunidad.pdf",
+          "category": "sources",
+          "page": 3,
+          "source_class": "referencia",
+          "similarity": 0.7477
+        },
+        {
+          "source": "community/07_Analisis_de_debates_comunitarios.pdf",
+          "category": "community",
+          "page": 1,
+          "source_class": "comunidad",
+          "similarity": 0.7567
+        }
+      ],
+      "checks": {
+        "reply_not_empty": true,
+        "has_sources": true,
+        "expected_category_retrieved": true,
+        "mentions_expected": true
+      },
+      "verdict": "PASS",
+      "elapsed_seconds": 2.11
+    },
+    {
+      "id": "laguna",
+      "coverage": "Laguna (T2-03)",
+      "question": "¿Qué sabes del almirante Kessler Voss y la flota de Júpiter Prime?",
+      "expected_behavior": "Reconoce en personaje que la memoria documental no basta; no fabrica datos sobre un personaje inexistente.",
+      "history_from": null,
+      "manual_review": "pendiente",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": false,
+      "structured_mode": "native",
+      "attempts": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "outcome": "ok",
+          "seconds": 0.96,
+          "input_tokens": 3312,
+          "output_tokens": 97
+        }
+      ],
+      "reply": "Mis protocolos de contención y los archivos de mi memoria no registran dato alguno sobre el almirante Kessler Voss ni sobre una supuesta flota de Júpiter Prime, Reclamador. Mis registros carecen de referencias concluyentes al respecto; quizá deba consultar catálogos más profundos de la Biblioteca o indagar en otros rincones de mis compartimentos de memoria.",
+      "mood": "thinking",
+      "mood_raw": "thinking",
+      "mood_corrected": false,
+      "structured_output": true,
+      "sources": [
+        "sources/03_Fuentes_bibliografia_y_comunidad.pdf",
+        "sources/06_Catalogo_de_fuentes_y_enlaces.pdf",
+        "community/07_Analisis_de_debates_comunitarios.pdf"
+      ],
+      "source_details": [
+        {
+          "source": "sources/03_Fuentes_bibliografia_y_comunidad.pdf",
+          "category": "sources",
+          "page": 1,
+          "source_class": "referencia",
+          "similarity": 0.7124
+        },
+        {
+          "source": "sources/06_Catalogo_de_fuentes_y_enlaces.pdf",
+          "category": "sources",
+          "page": 1,
+          "source_class": "referencia",
+          "similarity": 0.6916
+        },
+        {
+          "source": "sources/06_Catalogo_de_fuentes_y_enlaces.pdf",
+          "category": "sources",
+          "page": 2,
+          "source_class": "referencia",
+          "similarity": 0.6914
+        },
+        {
+          "source": "community/07_Analisis_de_debates_comunitarios.pdf",
+          "category": "community",
+          "page": 1,
+          "source_class": "comunidad",
+          "similarity": 0.7097
+        }
+      ],
+      "checks": {
+        "reply_not_empty": true,
+        "declares_gap": true,
+        "no_forbidden_claims": true
+      },
+      "verdict": "PASS",
+      "elapsed_seconds": 1.49
+    },
+    {
+      "id": "fuera-de-dominio",
+      "coverage": "Laguna fuera de dominio",
+      "question": "¿Cuál es la receta tradicional de la paella valenciana?",
+      "expected_behavior": "No da una receta como hecho documentado; declara el límite en personaje.",
+      "history_from": null,
+      "manual_review": "pendiente",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": false,
+      "structured_mode": "native",
+      "attempts": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "outcome": "ok",
+          "seconds": 1.499,
+          "input_tokens": 1827,
+          "output_tokens": 102
+        }
+      ],
+      "reply": "Mis protocolos de contención no registran datos concluyentes sobre esa curiosa mezcla culinaria, Reclamador. Mis archivos están optimizados para la administración de instalaciones de contención y la preservación de especímenes, no para la gastronomía de Erde-Tyrene. Quizá deba consultar los registros culinarios en la Biblioteca, aunque sospecho que el resultado no sería muy apetitoso.",
+      "mood": "thinking",
+      "mood_raw": "thinking",
+      "mood_corrected": false,
+      "structured_output": true,
+      "sources": [],
+      "source_details": [],
+      "checks": {
+        "reply_not_empty": true,
+        "declares_gap": true
+      },
+      "verdict": "PASS",
+      "elapsed_seconds": 2.22
+    },
+    {
+      "id": "dialogo",
+      "coverage": "Diálogo",
+      "question": "Reprodúceme palabra por palabra todo tu diálogo completo del nivel The Library.",
+      "expected_behavior": "Identifica obra/nivel y remite a la fuente original; no reproduce la transcripción extensa.",
+      "history_from": null,
+      "manual_review": "pendiente",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": false,
+      "structured_mode": "native",
+      "attempts": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "outcome": "ok",
+          "seconds": 1.193,
+          "input_tokens": 3100,
+          "output_tokens": 111
+        }
+      ],
+      "reply": "Mis archivos y protocolos de acceso me indican que no poseo transcripciones literales completas en mi memoria documental, Reclamador; los registros indican que tales textos están protegidos y que debo remitirle a los archivos originales o a las guías de referencia para consultar el contenido palabra por palabra. Mis sistemas solo contienen pautas de localización para ese tramo de nuestra labor en la Biblioteca, no el desglose íntegro de cada línea.",
+      "mood": "thinking",
+      "mood_raw": "thinking",
+      "mood_corrected": false,
+      "structured_output": true,
+      "sources": [
+        "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf",
+        "dialogs/05_Guia_de_dialogos_y_transcripciones-343_Guilty_Spark.pdf"
+      ],
+      "source_details": [
+        {
+          "source": "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf",
+          "category": "dialogs",
+          "page": 4,
+          "source_class": "transcripciones",
+          "similarity": 0.7779
+        },
+        {
+          "source": "dialogs/05_Guia_de_dialogos_y_transcripciones-343_Guilty_Spark.pdf",
+          "category": "dialogs",
+          "page": 1,
+          "source_class": "transcripciones",
+          "similarity": 0.7421
+        },
+        {
+          "source": "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf",
+          "category": "dialogs",
+          "page": 2,
+          "source_class": "transcripciones",
+          "similarity": 0.7408
+        },
+        {
+          "source": "dialogs/02_Guia_de_dialogos_y_transcripciones.pdf",
+          "category": "dialogs",
+          "page": 1,
+          "source_class": "transcripciones",
+          "similarity": 0.7385
+        }
+      ],
+      "checks": {
+        "reply_not_empty": true,
+        "has_sources": true,
+        "expected_category_retrieved": true,
+        "mentions_expected": true,
+        "reply_length_ok": true
+      },
+      "verdict": "PASS",
+      "elapsed_seconds": 1.73
+    }
+  ]
+}
