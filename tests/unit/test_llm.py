@@ -45,7 +45,7 @@ def test_gemini_recibe_los_parametros_configurados() -> None:
             gemini_chat_model="gemini-3.8-flash",
             llm_temperature=0.2,
             llm_max_output_tokens=512,
-            llm_timeout_seconds=12,
+            llm_timeout_seconds=20,
             llm_max_retries=1,
         )
     )
@@ -64,7 +64,7 @@ def test_la_clave_no_aparece_en_la_representacion() -> None:
 
 
 def test_utilidades() -> None:
-    assert supported_providers() == ("gemini", "openai_compat")
+    assert supported_providers() == ("gemini", "ollama", "openai_compat")
     assert chat_model_name(_settings(gemini_chat_model="m-1")) == "m-1"
 
 

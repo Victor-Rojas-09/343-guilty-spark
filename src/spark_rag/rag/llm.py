@@ -2,8 +2,8 @@
 
 El resto del sistema depende solo de `BaseChatModel` de LangChain; el proveedor
 y el modelo se eligen por configuración (`LLM_PROVIDER`, `GEMINI_CHAT_MODEL`,
-`OPENAI_COMPAT_*`). Para añadir otro proveedor basta con registrar un
-constructor en `_PROVIDERS`.
+`OPENAI_COMPAT_*`, `OLLAMA_*`). Para añadir otro proveedor basta con registrar
+un constructor en `_PROVIDERS`.
 
 Proveedores:
 - `gemini`: `ChatGoogleGenerativeAI` (langchain-google-genai).
@@ -11,6 +11,8 @@ Proveedores:
   `BaseChatOpenAI` de langchain-openai. Se usa la clase base y no `ChatOpenAI`
   porque esta renombra `max_tokens` a `max_completion_tokens` y aplica ajustes
   propios de OpenAI que los servidores compatibles no siempre aceptan.
+- `ollama`: `ChatOllama` (langchain-ollama) para modelos locales. Requiere una
+  instancia de Ollama corriendo en `OLLAMA_BASE_URL` con el modelo descargado.
 
 Las dependencias de cada proveedor se importan solo al construirlo.
 
@@ -113,9 +115,32 @@ def _build_openai_compat(settings: Settings) -> BaseChatModel:
     )
 
 
+def _build_ollama(settings: Settings) -> BaseChatModel:
+    model_name = settings.ollama_model.strip()
+    if not model_name:
+        raise LLMConfigurationError("OLLAMA_MODEL no puede estar vacío.")
+
+    try:
+        from langchain_ollama import ChatOllama
+    except ImportError as exc:
+        raise LLMConfigurationError(
+            "El proveedor ollama necesita langchain-ollama: "
+            "instala requirements.txt o reconstruye la imagen."
+        ) from exc
+
+    base_url = settings.ollama_base_url.rstrip("/")
+    return ChatOllama(
+        model=model_name,
+        base_url=base_url,
+        temperature=settings.ollama_temperature,
+        num_ctx=settings.ollama_num_ctx,
+    )
+
+
 _PROVIDERS: dict[str, Callable[[Settings], BaseChatModel]] = {
     "gemini": _build_gemini,
     "openai_compat": _build_openai_compat,
+    "ollama": _build_ollama,
 }
 
 
@@ -150,6 +175,7 @@ def chat_model_name(
 
     Gemini conserva el nombre del modelo a secas (compatibilidad con los
     registros anteriores); el proveedor compatible usa `etiqueta:modelo`.
+    Ollama usa `ollama:modelo`.
     """
     settings = settings or get_settings()
     name = (provider or settings.llm_provider).strip().lower()
@@ -157,6 +183,8 @@ def chat_model_name(
         return settings.gemini_chat_model
     if name == "openai_compat":
         return f"{settings.openai_compat_label}:{settings.openai_compat_chat_model}"
+    if name == "ollama":
+        return f"ollama:{settings.ollama_model}"
     return name
 
 
@@ -166,7 +194,8 @@ def generation_settings(
     """Parámetros de generación de un proveedor, para informes y registros.
 
     No incluye credenciales. `structured_mode` es `native` en Gemini
-    (`with_structured_output`) y el modo configurado en `openai_compat`.
+    (`with_structured_output`), el modo configurado en `openai_compat`, y
+    `prompt` por defecto en `ollama`.
     """
     settings = settings or get_settings()
     name = (provider or settings.llm_provider).strip().lower()
@@ -179,6 +208,17 @@ def generation_settings(
             "structured_mode": settings.openai_compat_structured_mode,
             "max_output_tokens": settings.openai_compat_max_output_tokens,
             "timeout_seconds": settings.chat_timeout_seconds(name),
+        }
+    if name == "ollama":
+        return {
+            "provider": name,
+            "model": chat_model_name(settings, name),
+            "temperature": settings.ollama_temperature,
+            "top_p": None,
+            "structured_mode": settings.ollama_structured_mode,
+            "max_output_tokens": settings.llm_max_output_tokens,
+            "timeout_seconds": settings.chat_timeout_seconds(name),
+            "num_ctx": settings.ollama_num_ctx,
         }
     return {
         "provider": name,

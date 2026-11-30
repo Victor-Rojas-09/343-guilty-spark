@@ -25,6 +25,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 STRUCTURED_MODES = ("function_calling", "prompt")
 
 
+OLLAMA_STRUCTURED_MODES = ("prompt", "function_calling")
+
+
 class Settings(BaseSettings):
     """Configuración tipada y validada del sistema."""
 
@@ -65,6 +68,14 @@ class Settings(BaseSettings):
     llm_fallback_timeout_seconds: float = Field(default=30.0, gt=0, le=600)
     # Tras un fallo que activa el respaldo, se salta el principal este tiempo.
     llm_primary_cooldown_seconds: float = Field(default=60.0, ge=0, le=3600)
+
+    # Ollama (modelos locales)
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "gemma4:12b"
+    ollama_structured_mode: str = "prompt"
+    ollama_timeout_seconds: float = Field(default=120.0, gt=0, le=600)
+    ollama_temperature: float = Field(default=0.4, ge=0.0, le=2.0)
+    ollama_num_ctx: int = Field(default=4096, ge=512, le=131072)
 
     # Proveedor genérico compatible con OpenAI (p. ej. NVIDIA).
     openai_compat_base_url: str = "https://integrate.api.nvidia.com/v1"
@@ -137,6 +148,17 @@ class Settings(BaseSettings):
             )
         return value
 
+    @field_validator("ollama_structured_mode")
+    @classmethod
+    def _validar_ollama_structured_mode(cls, value: str) -> str:
+        value = value.strip().lower()
+        if value not in OLLAMA_STRUCTURED_MODES:
+            raise ValueError(
+                "OLLAMA_STRUCTURED_MODE debe ser uno de: "
+                + ", ".join(OLLAMA_STRUCTURED_MODES)
+            )
+        return value
+
     @field_validator("openai_compat_temperature", "openai_compat_top_p", mode="before")
     @classmethod
     def _vacio_es_none(cls, value: object) -> object:
@@ -197,6 +219,8 @@ class Settings(BaseSettings):
             return self.llm_fallback_timeout_seconds
         if provider == "openai_compat":
             return self.openai_compat_timeout_seconds
+        if provider == "ollama":
+            return self.ollama_timeout_seconds
         return self.llm_timeout_seconds
 
     @property

@@ -1,6 +1,7 @@
 """Aplicación FastAPI.
 
-Expone `GET /health` (PostgreSQL + pgvector) y `POST /api/chat` (Etapa 2).
+Expone `GET /health` (PostgreSQL + pgvector + LLM), `POST /api/chat` (Etapa 2),
+el frontend estático (Etapa 3) y un asset seguro para la imagen del Monitor.
 Los errores se devuelven siempre con el cuerpo controlado `ErrorResponse`, sin
 trazas internas, rutas, cadenas de conexión ni credenciales.
 """
@@ -10,13 +11,17 @@ from __future__ import annotations
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from spark_rag import __version__
 from spark_rag.api.chat import router as chat_router
+from spark_rag.config import get_settings
 from spark_rag.db.connection import check_database
 from spark_rag.rag.errors import (
     LLMConfigurationError,
@@ -29,7 +34,6 @@ from spark_rag.rag.errors import (
 
 logger = logging.getLogger(__name__)
 
-# (código HTTP, identificador, mensaje público) por tipo de error de dominio.
 _ERROR_MAP: dict[type[SparkError], tuple[int, str, str]] = {
     SessionNotFound: (
         404,
@@ -65,32 +69,81 @@ def _error(status_code: int, error: str, detail: str) -> JSONResponse:
     )
 
 
+def _resolve_frontend_dir() -> Path | None:
+    settings = get_settings()
+    project_root = settings.resolve_data_dir().parent
+    frontend_dir = project_root / "frontend"
+    if frontend_dir.is_dir() and (frontend_dir / "index.html").is_file():
+        return frontend_dir
+    docker_frontend = Path("/app/frontend")
+    if docker_frontend.is_dir() and (docker_frontend / "index.html").is_file():
+        return docker_frontend
+    return None
+
+
+def _resolve_asset_path(filename: str) -> Path | None:
+    settings = get_settings()
+    data_dir = settings.resolve_data_dir()
+    candidates = [
+        data_dir / "IMG" / filename,
+        data_dir / "sources" / filename,
+        Path("/app/data/IMG") / filename,
+        Path("/app/data/sources") / filename,
+    ]
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _check_ollama_connectivity() -> dict[str, object]:
+    settings = get_settings()
+    if settings.llm_provider != "ollama":
+        return {"reachable": None, "models_available": []}
+    import json as _json
+    import urllib.request
+
+    base = settings.ollama_base_url.rstrip("/")
+    result: dict[str, object] = {"reachable": False, "models_available": []}
+    try:
+        req = urllib.request.Request(f"{base}/api/tags", method="GET")
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = _json.loads(resp.read().decode())
+        result["reachable"] = True
+        models = data.get("models", []) if isinstance(data, dict) else []
+        result["models_available"] = [
+            m.get("name", "") for m in models if isinstance(m, dict)
+        ]
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Ollama no responde en %s: %s", base, exc)
+    return result
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """Prepara el arranque sin impedirlo: /health sigue disponible.
-
-    - Crea el esquema de sesiones (si la BD no responde, /health lo informará).
-    - Comprueba la configuración del chat (principal y respaldo) sin llamadas de
-      red: si falta una clave, lo dice en el log con qué hacer, y /api/chat
-      responderá 503 `llm_not_configured` hasta corregirlo.
-    """
     try:
         from spark_rag.db.sessions import PostgresSessionStore
 
         PostgresSessionStore().initialize()
-    except Exception as exc:  # noqa: BLE001 - /health informará del estado
+    except Exception as exc:  # noqa: BLE001
         logger.warning("No se pudo preparar el esquema de sesiones: %s", exc)
     check_chat_configuration()
+    ollama_status = _check_ollama_connectivity()
+    if ollama_status["reachable"] is False:
+        logger.warning(
+            "Ollama no está accesible. Si LLM_PROVIDER=ollama, /api/chat "
+            "fallará hasta que Ollama responda en %s.",
+            get_settings().ollama_base_url,
+        )
     yield
 
 
 def check_chat_configuration() -> None:
-    """Avisa al arrancar si la cadena de chat no está configurada."""
     try:
         from spark_rag.rag.fallback import chat_configuration_problem
 
         problem = chat_configuration_problem()
-    except Exception as exc:  # noqa: BLE001 - nunca impide el arranque
+    except Exception as exc:  # noqa: BLE001
         logger.warning("No se pudo comprobar la configuración del chat: %s", exc)
         return
     if problem:
@@ -100,10 +153,17 @@ def check_chat_configuration() -> None:
 app = FastAPI(
     title="343 Guilty Spark // RAG",
     version=__version__,
-    description="Asistente conversacional con RAG: salud, chat y sesiones (Etapa 2).",
+    description="Asistente conversacional con RAG: salud, chat, sesiones y frontend (Etapa 3).",
     lifespan=lifespan,
 )
-app.include_router(chat_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.exception_handler(SparkError)
@@ -133,17 +193,39 @@ async def unexpected_error_handler(_: Request, exc: Exception) -> JSONResponse:
     return _error(500, "internal_error", "Error interno del servidor.")
 
 
+def _active_llm_info() -> dict[str, object]:
+    from spark_rag.rag.llm import chat_model_name
+
+    settings = get_settings()
+    provider = settings.llm_provider
+    info: dict[str, object] = {
+        "llm_provider": provider,
+        "llm_model": chat_model_name(settings, provider),
+    }
+    fallback = settings.llm_fallback_provider_list
+    if fallback:
+        info["llm_fallback"] = [chat_model_name(settings, p) for p in fallback]
+    if provider == "ollama":
+        info["ollama_base_url"] = settings.ollama_base_url
+        info["ollama_model"] = settings.ollama_model
+    return info
+
+
+app.include_router(chat_router)
+
+
 @app.get("/health")
 def health() -> JSONResponse:
-    """Comprueba base de datos y pgvector."""
     status = check_database()
-    payload = {
+    llm_info = _active_llm_info()
+    payload: dict[str, object] = {
         "status": "ok" if status.ok else "degraded",
         "service": "spark-rag",
         "version": __version__,
         "database": status.error is None or status.server_version is not None,
         "pgvector": status.pgvector_version is not None,
         "pgvector_version": status.pgvector_version,
+        **llm_info,
     }
     if status.error and status.pgvector_version is None:
         payload["detail"] = status.error
@@ -151,3 +233,39 @@ def health() -> JSONResponse:
         content=payload,
         status_code=200 if status.ok else 503,
     )
+
+
+_avatar_path = _resolve_asset_path("343_guilty_spark.png")
+_background_path = _resolve_asset_path("Instalaciones_04.png")
+
+
+def _serve_asset(path: Path | None, detail: str) -> FileResponse | JSONResponse:
+    if path is None or not path.is_file():
+        return JSONResponse(
+            status_code=404,
+            content={"error": "asset_not_found", "detail": detail},
+        )
+    return FileResponse(
+        path,
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
+@app.get("/assets/343_guilty_spark.png", response_model=None)
+def serve_avatar() -> FileResponse | JSONResponse:
+    return _serve_asset(_avatar_path, "Imagen del Monitor no disponible.")
+
+
+@app.get("/assets/Instalaciones_04.png", response_model=None)
+def serve_background() -> FileResponse | JSONResponse:
+    return _serve_asset(
+        _background_path, "Imagen de la instalación no disponible."
+    )
+
+
+_frontend_dir = _resolve_frontend_dir()
+if _frontend_dir is not None:
+    app.mount("/", StaticFiles(directory=str(_frontend_dir), html=True), name="frontend")
+else:
+    logger.info("Frontend no encontrado; no se sirven archivos estáticos.")

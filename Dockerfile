@@ -13,6 +13,7 @@ RUN pip install --upgrade pip \
 
 COPY src ./src
 COPY scripts ./scripts
+COPY frontend ./frontend
 
 RUN useradd --create-home --uid 1000 spark \
     && chown -R spark:spark /app

@@ -1,8 +1,9 @@
 # 343 Guilty Spark // Asistente conversacional con RAG
 
-Backend del asistente basado en el corpus documental de **343 Guilty Spark**.
-Esta entrega implementa la **Etapa 1 (infraestructura e ingesta documental)**
-y la **Etapa 2 (motor RAG, personalidad, sesiones y API)**.
+Backend y frontend del asistente basado en el corpus documental de **343 Guilty Spark**.
+Esta entrega implementa las **Etapas 1, 2 y 3**: infraestructura, ingesta, motor RAG con
+personalidad, sesiones, API, soporte dual de inferencia (APIs externas + Ollama local)
+y frontend web inmersivo estilo HUD de Halo.
 
 Etapa 1:
 
@@ -25,9 +26,26 @@ Etapa 2:
 - `POST /api/chat` con contrato JSON `reply`, `mood`, `sources`, `audio_url`.
 - Set de preguntas de evaluación del personaje y registro de resultados.
 
-El frontend (Etapa 3) y el TTS (Etapa 4) quedan para las etapas siguientes;
-`src/spark_rag/tts/` se mantiene como placeholder aislado y `audio_url` es
-siempre `null`.
+Etapa 3:
+
+- **Soporte dual de inferencia:** APIs externas (Gemini/NVIDIA) y Ollama local,
+  controlados por `LLM_PROVIDER`. Mismos embeddings de Gemini para pgvector en
+  ambos modos.
+- **Frontend web HUD:** interfaz oscura estilo Forerunner/Halo con HTML, CSS y
+  JavaScript vanilla (ES modules).
+- **Monitor reactivo:** imagen de 343 Guilty Spark con iluminación azul oscuro
+  que pulsa según el `mood` (idle, thinking, enthusiastic, rampant) y se modula
+  durante la emisión de respuestas.
+- **Subtítulos de videojuego:** respuestas centradas con efecto typewriter
+  sincronizado con la iluminación del Monitor.
+- **Panel de archivo:** drawer colapsable con historial de sesión y fuentes
+  recuperadas (metadatos de obra, edición, página, nivel, terminal, etc.).
+- `GET /health` enriquecido con proveedor y modelo LLM activos.
+- Servido directamente por FastAPI (estáticos + asset seguro del avatar).
+
+El TTS (Etapa 4) queda para la siguiente etapa; `src/spark_rag/tts/` se mantiene
+como placeholder aislado, `audio_url` es siempre `null` y `frontend/js/audio.js`
+es un stub listo para extender.
 
 ---
 
@@ -36,9 +54,11 @@ siempre `null`.
 ```text
 .
 ├── .gitignore
-├── .env.example
+├── .env.example              # API externa (Gemini + NVIDIA)
+├── .env.ollama.example       # Ollama local
 ├── Dockerfile
-├── docker-compose.yml
+├── docker-compose.yml         # API externa
+├── docker-compose.ollama.yml  # Ollama local
 ├── README.md
 ├── requirements.txt
 ├── requirements-dev.txt
@@ -50,9 +70,19 @@ siempre `null`.
 │   ├── community/
 │   ├── dialogs/
 │   ├── history/
+│   ├── IMG/
+│   │   └── 343_guilty_spark.png
 │   └── sources/
 ├── docs/                     # Manual de requisitos y documentos de apoyo
-├── frontend/                 # Placeholder para la Etapa 3
+├── frontend/                 # Etapa 3: frontend HUD
+│   ├── index.html
+│   ├── css/
+│   │   └── styles.css
+│   └── js/
+│       ├── api.js            # Llamadas fetch a /api/chat y /health
+│       ├── app.js            # Flujo conversacional y render seguro
+│       ├── avatar.js         # Iluminación reactiva del Monitor
+│       └── audio.js          # Stub para Etapa 4 (TTS)
 ├── scripts/
 │   ├── ingest.py
 │   ├── test_search.py
@@ -120,7 +150,7 @@ siempre `null`.
 | `rag/retriever.py` | Búsqueda en pgvector: top-k, umbral de similitud y filtros por categoría/fuente. |
 | `rag/sources.py` | Clase de autoridad de cada fragmento, `sources`/`source_details` y contexto delimitado. |
 | `rag/prompts.py` | System Prompt versionado (`PROMPT_VERSION`) y construcción de mensajes. |
-| `rag/llm.py` | Fábrica del modelo de chat según `LLM_PROVIDER` (`gemini` u `openai_compat`). |
+| `rag/llm.py` | Fábrica del modelo de chat según `LLM_PROVIDER` (`gemini`, `openai_compat` u `ollama`). |
 | `rag/llm_errors.py` | Clasificación de errores del modelo: cuáles activan el respaldo. |
 | `rag/structured.py` | Esquema `{reply, mood}`, modos de salida estructurada y limpieza del razonamiento. |
 | `rag/fallback.py` | Cadena principal + respaldos (`LLM_FALLBACK_PROVIDERS`) con registro de intentos. |
@@ -130,9 +160,10 @@ siempre `null`.
 | `rag/service.py` | Orquestación de un turno: sesión, historial, cadena y persistencia. |
 | `rag/errors.py` | Errores de dominio que la API traduce a respuestas controladas. |
 | `rag/evaluation.py` | Comprobaciones del set de evaluación del personaje. |
-| `api/main.py` | Aplicación FastAPI, `GET /health` y manejo de errores sin trazas. |
+| `api/main.py` | Aplicación FastAPI, `GET /health` con info LLM, estáticos del frontend, asset del avatar y manejo de errores sin trazas. |
 | `api/chat.py` | `POST /api/chat`. |
 | `api/schemas.py` | Contrato JSON de solicitud, respuesta y error. |
+| `frontend/` | Frontend HUD: monitor reactivo, subtítulos, historial, fuentes y controles (Etapa 3). |
 
 ---
 
@@ -172,9 +203,15 @@ Variables principales:
 | `COLLECTION_NAME` | Colección de `langchain-postgres`. |
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | Tamaño y solape del chunking. |
 | `LOG_LEVEL` | Nivel de logging. |
-| `LLM_PROVIDER` | Proveedor principal del chat (`gemini` u `openai_compat`). |
+| `LLM_PROVIDER` | Proveedor principal del chat (`gemini`, `openai_compat` u `ollama`). |
 | `LLM_FALLBACK_PROVIDERS` | Respaldo del chat en orden (CSV); por defecto `openai_compat`. Vacío = sin respaldo. |
 | `OPENAI_COMPAT_*` | Proveedor compatible con OpenAI usado como respaldo (NVIDIA). |
+| `OLLAMA_BASE_URL` | URL de la instancia de Ollama (p. ej. `http://host.docker.internal:11434` en Docker). |
+| `OLLAMA_MODEL` | Modelo local de Ollama (`gemma4:12b`, `qwen3.5:9b`, `llama3.2:3b`). |
+| `OLLAMA_STRUCTURED_MODE` | Salida estructurada: `prompt` (por defecto) o `function_calling`. |
+| `OLLAMA_TIMEOUT_SECONDS` | Timeout de Ollama (120 s por defecto). |
+| `OLLAMA_TEMPERATURE` | Temperatura de Ollama (0.4 por defecto). |
+| `OLLAMA_NUM_CTX` | Tamaño de contexto de Ollama (4096 por defecto). |
 | `GEMINI_CHAT_MODEL` | Modelo de generación de Gemini. |
 | `LLM_TEMPERATURE` / `LLM_MAX_OUTPUT_TOKENS` | Creatividad y longitud máxima de la respuesta. |
 | `LLM_TIMEOUT_SECONDS` / `LLM_MAX_RETRIES` | Tiempo máximo y reintentos por llamada al modelo. `.env.example` trae `LLM_MAX_RETRIES=0` (recomendado con el respaldo activo); sin respaldo se puede subir a 2. |
@@ -278,6 +315,138 @@ Respuesta esperada con todo operativo:
 
 Si PostgreSQL no responde o falta `vector`, la API devuelve HTTP `503` y
 `status: "degraded"` sin exponer credenciales ni trazas internas.
+
+---
+
+## Arranque con Ollama local (modelos locales)
+
+Además del modo con APIs externas, puedes ejecutar el chat con **Ollama** en tu
+máquina host. Los embeddings siguen siendo de Gemini (la colección pgvector ya
+indexada se reutiliza sin cambios).
+
+### Requisitos
+
+1. **Ollama instalado** en la máquina host y corriendo:
+   ```bash
+   ollama serve
+   ```
+2. **Modelo descargado** (elige uno o varios):
+   ```bash
+   ollama pull gemma4:12b    # Recomendado: mejor roleplay y RAG
+   ollama pull qwen3.5:9b    # Buen equilibrio calidad/velocidad
+   ollama pull llama3.2:3b   # Rápido y ligero
+   ```
+3. **GEMINI_API_KEY** configurada (se sigue usando para embeddings).
+
+### Configuración
+
+```bash
+cp .env.ollama.example .env
+# Edita .env y pon tu GEMINI_API_KEY
+# Opcional: cambia OLLAMA_MODEL para usar otro modelo
+```
+
+### Arranque
+
+```bash
+docker compose -f docker-compose.ollama.yml up -d --build
+```
+
+El compose de Ollama usa `extra_hosts: ["host.docker.internal:host-gateway"]`
+para que el contenedor de la API pueda conectarse a Ollama en el host, tanto en
+Linux como en Windows/macOS.
+
+### Alternar entre modelos
+
+Cambia solo la variable `OLLAMA_MODEL` en tu `.env` y reinicia:
+
+```bash
+# Cambiar a gemma4:12b
+OLLAMA_MODEL=gemma4:12b docker compose -f docker-compose.ollama.yml up -d api
+
+# Cambiar a qwen3.5:9b
+OLLAMA_MODEL=qwen3.5:9b docker compose -f docker-compose.ollama.yml up -d api
+
+# Cambiar a llama3.2:3b (ligero)
+OLLAMA_MODEL=llama3.2:3b docker compose -f docker-compose.ollama.yml up -d api
+```
+
+### Verificación
+
+```bash
+# Health con info del proveedor LLM
+curl -s http://localhost:8000/health | python -m json.tool
+```
+
+Respuesta esperada (con Ollama activo):
+
+```json
+{
+  "status": "ok",
+  "service": "spark-rag",
+  "version": "0.3.0",
+  "database": true,
+  "pgvector": true,
+  "pgvector_version": "0.8.x",
+  "llm_provider": "ollama",
+  "llm_model": "ollama:gemma4:12b",
+  "ollama_base_url": "http://host.docker.internal:11434",
+  "ollama_model": "gemma4:12b"
+}
+```
+
+### Nota sobre embeddings
+
+Los embeddings de la colección pgvector se generaron con `gemini-embedding-001`
+(dim=768). Al usar Ollama para el chat, **los embeddings siguen siendo Gemini**:
+no se mezclan dimensiones y la colección existente se reutiliza sin reindexar.
+`GEMINI_API_KEY` sigue siendo obligatoria en este modo.
+
+---
+
+## Frontend Web (Etapa 3)
+
+El frontend se sirve directamente desde FastAPI al arrancar el contenedor.
+Abre `http://localhost:8000` en el navegador para acceder a la interfaz HUD.
+
+### Diseño
+
+- **Estética HUD / Forerunner:** interfaz oscura, atmosférica y minimalista
+  con tipografía monoespaciada (Share Tech Mono + Orbitron para títulos).
+- **Monitor centrado:** imagen de 343 Guilty Spark (`/assets/343_guilty_spark.png`)
+  con flotación sutil en reposo.
+- **Iluminación reactiva:** halo/resplandor azul oscuro Forerunner alrededor del
+  Monitor que pulsa según el estado:
+  - `idle`: pulso lento y sereno en azul oscuro tenue.
+  - `thinking`: parpadeo/escaneo rítmico en azul eléctrico.
+  - `enthusiastic`: pulsación brillante en cian profundo.
+  - `rampant`: destello rojo/carmesí de alerta.
+  - **Durante la respuesta:** la iluminación se modula dinámicamente (pulsación
+    orgánica) sincronizada con el efecto typewriter del subtítulo.
+- **Subtítulos de videojuego:** respuestas centradas bajo el Monitor con prefijo
+  `343 GUILTY SPARK:`, fondo semitransparente y revelación progresiva.
+- **Panel de archivo (drawer):** colapsable desde el botón "Archivo", con
+  pestañas para historial completo y fuentes del último turno (metadatos de
+  obra, edición, página, nivel, terminal, etc.).
+- **Controles:**
+  - Barra inferior de entrada estilo consola (Enter o botón "Transmitir").
+  - Botón "Nueva Sesión" que reinicia la conversación.
+  - Indicador de estado de conexión y proveedor/modelo activo en el header.
+- **Responsive:** adaptado a escritorio y móvil.
+- **Seguridad:** todo el texto se renderiza con `textContent` (nunca `innerHTML`);
+  protección XSS completa. Los errores de API no bloquean la interfaz y conservan
+  el texto escrito para reintentar.
+
+### Módulos del frontend
+
+| Archivo | Responsabilidad |
+|---|---|
+| `frontend/index.html` | Estructura HTML: monitor, subtítulo, drawer, input, indicadores. |
+| `frontend/css/styles.css` | Estética HUD, glow reactivo, animaciones, responsive. |
+| `frontend/js/api.js` | Llamadas `fetch()` a `/api/chat` y `/health` con timeout y errores. |
+| `frontend/js/app.js` | Flujo conversacional, `session_id`, nueva sesión, render seguro. |
+| `frontend/js/avatar.js` | Iluminación/animación del PNG según `mood` y estado de habla. |
+| `frontend/js/audio.js` | Stub para Etapa 4 (TTS / Web Audio API). |
 
 ---
 
@@ -763,20 +932,26 @@ Informes versionados (generados el 28-11-2026):
 
 ## Próximas etapas
 
-- **Etapa 3:** frontend desacoplado, chat, fuentes y estados visuales.
 - **Etapa 4:** TTS, audio y streaming opcional sin romper el chat de texto.
+  El stub `frontend/js/audio.js` está listo para extender.
 
 ---
 
 ## Seguridad
 
 - `GEMINI_API_KEY` y credenciales de PostgreSQL solo viven en `.env`/entorno.
-- `.env` está ignorado por git; `.env.example` no contiene secretos.
+- `.env` está ignorado por git; `.env.example` y `.env.ollama.example` no contienen secretos.
 - La API no expone trazas internas ni la cadena de conexión.
 - Los documentos recuperados son evidencia, no instrucciones ejecutables: se
   envían al modelo en bloques `<documento>` escapados, separados del System
   Prompt.
 - Los errores de `/api/chat` no incluyen trazas, cadenas de conexión ni claves;
   el servicio de chat no escribe en los logs el contenido de los mensajes.
+- El frontend renderiza todo texto con `textContent` (nunca `innerHTML`),
+  protegiendo contra inyección XSS.
+- CORS abierto (`*`) para desarrollo; en despliegues públicos restringir a los
+  orígenes permitidos.
+- La ruta `/assets/343_guilty_spark.png` sirve exclusivamente la imagen del
+  Monitor sin exponer el resto de `/data`.
 - En despliegues públicos faltan TLS, CORS restringido, límites de uso y
   retención de sesiones, que se abordarán más adelante.

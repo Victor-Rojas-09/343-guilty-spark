@@ -15,7 +15,6 @@ __pycache__
 !.env.example
 docs
 data
-frontend
 tests
 docker
 *.log

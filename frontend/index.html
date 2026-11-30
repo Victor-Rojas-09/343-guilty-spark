@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>343 Guilty Spark // Monitor</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app">
+
+    <header id="hud-header">
+      <div id="hud-status">
+        <span id="status-dot" class="status-dot"></span>
+        <span id="status-text">Iniciando protocolo...</span>
+      </div>
+      <div id="hud-model"></div>
+    </header>
+
+    <main id="hud-main">
+
+      <section id="monitor-section">
+        <div id="monitor-glow" class="monitor-glow">
+          <img
+            id="monitor-avatar"
+            src="/assets/343_guilty_spark.png"
+            alt="343 Guilty Spark"
+          >
+        </div>
+      </section>
+
+      <section id="subtitle-section">
+        <div id="subtitle-container" class="subtitle-container hidden">
+          <span class="subtitle-speaker">343 GUILTY SPARK:</span>
+          <p id="subtitle-text" class="subtitle-text"></p>
+        </div>
+        <div id="subtitle-thinking" class="subtitle-container hidden">
+          <span class="subtitle-speaker">343 GUILTY SPARK:</span>
+          <p class="subtitle-text thinking-indicator">Procesando consulta del Reclamador...</p>
+        </div>
+      </section>
+
+      <section id="history-section" class="hidden">
+        <div id="history-list"></div>
+      </section>
+
+    </main>
+
+    <aside id="drawer" class="drawer closed">
+      <div class="drawer-header">
+        <h2>Archivo de Session</h2>
+        <button id="drawer-close" class="drawer-close-btn" aria-label="Cerrar panel">&times;</button>
+      </div>
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" data-tab="tab-history">Historial</button>
+        <button class="drawer-tab" data-tab="tab-sources">Fuentes</button>
+      </div>
+      <div id="tab-history" class="drawer-panel active">
+        <div id="drawer-history-list"></div>
+      </div>
+      <div id="tab-sources" class="drawer-panel">
+        <div id="drawer-sources-list">
+          <p class="drawer-empty">Sin fuentes registradas.</p>
+        </div>
+      </div>
+    </aside>
+
+    <footer id="hud-footer">
+      <div id="footer-controls">
+        <button id="btn-new-session" class="hud-btn" title="Nueva sesion">Nueva Session</button>
+        <button id="btn-drawer" class="hud-btn" title="Abrir archivo">Archivo</button>
+      </div>
+      <div id="input-area">
+        <input
+          type="text"
+          id="chat-input"
+          placeholder="Enlace de comunicaciones activo... Reclamador, indique su consulta."
+          autocomplete="off"
+          maxlength="2000"
+        >
+        <button id="btn-send" class="hud-btn send-btn" title="Enviar mensaje">Transmitir</button>
+      </div>
+      <div id="error-banner" class="error-banner hidden"></div>
+    </footer>
+
+  </div>
+
+  <script type="module" src="js/audio.js"></script>
+  <script type="module" src="js/api.js"></script>
+  <script type="module" src="js/avatar.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
