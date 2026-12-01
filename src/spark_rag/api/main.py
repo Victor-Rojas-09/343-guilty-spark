@@ -1,11 +1,3 @@
-"""Aplicación FastAPI.
-
-Expone `GET /health` (PostgreSQL + pgvector + LLM), `POST /api/chat` (Etapa 2),
-el frontend estático (Etapa 3) y un asset seguro para la imagen del Monitor.
-Los errores se devuelven siempre con el cuerpo controlado `ErrorResponse`, sin
-trazas internas, rutas, cadenas de conexión ni credenciales.
-"""
-
 from __future__ import annotations
 
 import logging

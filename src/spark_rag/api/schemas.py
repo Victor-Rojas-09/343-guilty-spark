@@ -1,11 +1,3 @@
-"""Esquemas públicos de la API de conversación (contrato JSON).
-
-El contrato mínimo del manual es `reply`, `mood`, `sources` y `audio_url`.
-Se añaden `session_id` (recomendado por el manual) y `source_details` con los
-metadatos de procedencia disponibles para que el frontend pueda mostrar
-referencias precisas (UI-06).
-"""
-
 from __future__ import annotations
 
 from uuid import UUID

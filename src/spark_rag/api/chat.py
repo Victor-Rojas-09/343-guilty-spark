@@ -1,5 +1,3 @@
-"""Endpoint de conversación `POST /api/chat` (API-01, API-02)."""
-
 from __future__ import annotations
 
 import logging
