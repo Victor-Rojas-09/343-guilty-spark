@@ -57,6 +57,15 @@ services:
       CHUNK_SIZE: ${CHUNK_SIZE:-1000}
       CHUNK_OVERLAP: ${CHUNK_OVERLAP:-150}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # --- Etapa 4: TTS, CORS, Rate Limiting ---
+      TTS_ENABLED: ${TTS_ENABLED:-false}
+      TTS_PROVIDER: ${TTS_PROVIDER:-edge}
+      TTS_VOICE: ${TTS_VOICE:-en-GB-RyanNeural}
+      TTS_TIMEOUT_SECONDS: ${TTS_TIMEOUT_SECONDS:-15}
+      TTS_OUTPUT_DIR: ${TTS_OUTPUT_DIR:-/tmp/spark_tts}
+      TTS_TTL_SECONDS: ${TTS_TTL_SECONDS:-600}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8000}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-30}
     ports:
       - "${API_PORT:-8000}:8000"
     depends_on:
@@ -64,6 +73,8 @@ services:
         condition: service_healthy
     volumes:
       - ./data:/app/data:ro
+    tmpfs:
+      - /tmp/spark_tts:size=256m
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:
