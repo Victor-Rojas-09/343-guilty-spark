@@ -1,4 +1,2 @@
-collect_ignore = [
-    "test_database.py",
-    "test_sessions_db.py",
-]
+# Tests de integración re-habilitados.
+# Requieren RUN_INTEGRATION=1 y PostgreSQL/pgvector real.

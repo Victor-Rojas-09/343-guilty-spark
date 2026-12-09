@@ -31,3 +31,6 @@ google-genai>=1.0,<2.0
 # --- API ---
 fastapi>=0.115,<1.0
 uvicorn[standard]>=0.30,<1.0
+
+# --- TTS (Etapa 4, opcional; activar con TTS_ENABLED=true) ---
+edge-tts>=6.1,<7.0

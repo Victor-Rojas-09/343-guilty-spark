@@ -111,6 +111,20 @@ class Settings(BaseSettings):
     # Logging
     log_level: str = "INFO"
 
+    # TTS — Texto a voz (Etapa 4)
+    tts_enabled: bool = False
+    tts_provider: str = "edge"
+    tts_voice: str = "en-GB-RyanNeural"
+    tts_timeout_seconds: float = Field(default=15.0, gt=0, le=60)
+    tts_output_dir: Path = Path("/tmp/spark_tts")
+    tts_ttl_seconds: int = Field(default=600, ge=60, le=3600)
+
+    # CORS (Etapa 4). CSV de orígenes permitidos; "*" solo en dev.
+    cors_origins: str = "http://localhost:8000"
+
+    # Rate limiting (Etapa 4). Peticiones por minuto por IP en /api/chat.
+    rate_limit_per_minute: int = Field(default=30, ge=1, le=1000)
+
     @field_validator("chunk_overlap")
     @classmethod
     def _overlap_menor_que_chunk(cls, value: int, info: object) -> int:

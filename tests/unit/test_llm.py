@@ -54,7 +54,7 @@ def test_gemini_recibe_los_parametros_configurados() -> None:
     assert model.model.endswith("gemini-3.8-flash")
     assert model.temperature == 0.2
     assert model.max_output_tokens == 512
-    assert model.timeout == 12
+    assert model.timeout == 20
     assert model.max_retries == 1
 
 

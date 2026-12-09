@@ -1,14 +1,41 @@
-import { fetchHealth, sendChat } from './api.js';
-import { setMood, setSpeaking, initAvatar } from './avatar.js';
+/**
+ * Controlador principal de la interfaz 343 Guilty Spark (Etapa 4).
+ *
+ * Integra: chat streaming SSE, reproducción de audio TTS con Web Audio API,
+ * avatar reactivo sincronizado con volumen, historial y fuentes.
+ */
+
+import { fetchHealth, sendChat, sendChatStream } from './api.js';
+import {
+  setMood,
+  setSpeaking,
+  initAvatar,
+  startAudioReactiveLoop,
+  stopAudioReactiveLoop,
+} from './avatar.js';
+import {
+  initAudio,
+  playResponse,
+  pauseAudio,
+  resumeAudio,
+  stopAudio,
+  getVolume,
+  isPlaying,
+  isPaused,
+} from './audio.js';
 
 const SESSION_KEY = 'spark_session_id';
+const VOICE_KEY = 'spark_voice_enabled';
 const TYPING_SPEED_MS = 18;
+const USE_STREAMING = true; // Fallback a /api/chat si falla.
 
 let currentSessionId = localStorage.getItem(SESSION_KEY) || null;
 let conversationHistory = [];
 let lastSourceDetails = [];
 let isSending = false;
 let typewriterTimer = null;
+let voiceEnabled = localStorage.getItem(VOICE_KEY) !== 'false'; // Default: true.
+let currentAudioUrl = null;
 
 const els = {};
 
@@ -27,6 +54,8 @@ function cacheElements() {
   els.drawerSourcesList = document.getElementById('drawer-sources-list');
   els.btnNewSession = document.getElementById('btn-new-session');
   els.btnDrawer = document.getElementById('btn-drawer');
+  els.btnVoiceToggle = document.getElementById('btn-voice-toggle');
+  els.btnAudioToggle = document.getElementById('btn-audio-toggle');
   els.chatInput = document.getElementById('chat-input');
   els.btnSend = document.getElementById('btn-send');
   els.errorBanner = document.getElementById('error-banner');
@@ -57,6 +86,18 @@ function initEventListeners() {
   els.btnNewSession.addEventListener('click', handleNewSession);
   els.btnDrawer.addEventListener('click', () => toggleDrawer(true));
   els.drawerClose.addEventListener('click', () => toggleDrawer(false));
+
+  // Voice toggle
+  if (els.btnVoiceToggle) {
+    els.btnVoiceToggle.addEventListener('click', handleVoiceToggle);
+    updateVoiceButton();
+  }
+
+  // Audio play/pause toggle
+  if (els.btnAudioToggle) {
+    els.btnAudioToggle.addEventListener('click', handleAudioToggle);
+    els.btnAudioToggle.classList.add('hidden');
+  }
 }
 
 function toggleDrawer(open) {
@@ -121,6 +162,9 @@ function clearTypewriter() {
   }
 }
 
+/**
+ * Revela texto con efecto typewriter (usado en fallback non-streaming).
+ */
 function typewriterReveal(text, element, callback) {
   clearTypewriter();
   element.textContent = '';
@@ -271,6 +315,72 @@ function setSendingState(sending) {
   }
 }
 
+// ── Audio / Voice ──────────────────────────────────────────────────
+
+function updateVoiceButton() {
+  if (!els.btnVoiceToggle) return;
+  els.btnVoiceToggle.textContent = voiceEnabled ? 'Voz ON' : 'Voz OFF';
+  els.btnVoiceToggle.classList.toggle('voice-off', !voiceEnabled);
+}
+
+function handleVoiceToggle() {
+  voiceEnabled = !voiceEnabled;
+  localStorage.setItem(VOICE_KEY, String(voiceEnabled));
+  updateVoiceButton();
+  if (!voiceEnabled) {
+    stopAudio();
+    stopAudioReactiveLoop();
+    setSpeaking(false);
+    if (els.btnAudioToggle) els.btnAudioToggle.classList.add('hidden');
+  }
+}
+
+function handleAudioToggle() {
+  if (isPlaying()) {
+    pauseAudio();
+    if (els.btnAudioToggle) els.btnAudioToggle.textContent = '▶ Reanudar';
+  } else if (isPaused()) {
+    resumeAudio();
+    startAudioReactiveLoop(getVolume);
+    if (els.btnAudioToggle) els.btnAudioToggle.textContent = '⏸ Pausar';
+  }
+}
+
+function playResponseAudio(audioUrl) {
+  if (!voiceEnabled || !audioUrl) return;
+
+  currentAudioUrl = audioUrl;
+  initAudio(); // Asegurar AudioContext inicializado tras gesto de usuario.
+
+  playResponse(audioUrl, {
+    onEnd: () => {
+      stopAudioReactiveLoop();
+      setSpeaking(false);
+      setMood('idle');
+      if (els.btnAudioToggle) {
+        els.btnAudioToggle.classList.add('hidden');
+      }
+      currentAudioUrl = null;
+    },
+    onError: (err) => {
+      console.warn('Audio playback error:', err);
+      stopAudioReactiveLoop();
+      setSpeaking(false);
+      if (els.btnAudioToggle) els.btnAudioToggle.classList.add('hidden');
+    },
+  });
+
+  // Mostrar botón play/pause y arrancar loop reactivo.
+  if (els.btnAudioToggle) {
+    els.btnAudioToggle.classList.remove('hidden');
+    els.btnAudioToggle.textContent = '⏸ Pausar';
+  }
+  setSpeaking(true);
+  startAudioReactiveLoop(getVolume);
+}
+
+// ── Chat (streaming + fallback) ───────────────────────────────────
+
 async function handleSend() {
   if (isSending) return;
 
@@ -281,8 +391,90 @@ async function handleSend() {
   setSendingState(true);
   showThinking();
 
+  const generateAudio = voiceEnabled ? true : false;
+
+  if (USE_STREAMING) {
+    await handleSendStream(message, generateAudio);
+  } else {
+    await handleSendFallback(message, generateAudio);
+  }
+}
+
+async function handleSendStream(message, generateAudio) {
+  let accumulatedText = '';
+  let finalData = null;
+
+  await sendChatStream(message, currentSessionId, generateAudio, {
+    onStart: (data) => {
+      if (data.session_id) {
+        currentSessionId = data.session_id;
+        localStorage.setItem(SESSION_KEY, currentSessionId);
+      }
+    },
+
+    onChunk: (data) => {
+      const text = data.text || '';
+      accumulatedText += (accumulatedText ? ' ' : '') + text;
+
+      // Mostrar texto progresivamente (seguro: solo textContent).
+      hideThinking();
+      showSubtitle();
+      els.subtitleText.textContent = accumulatedText;
+    },
+
+    onAudio: (data) => {
+      if (data.audio_url) {
+        currentAudioUrl = data.audio_url;
+      }
+    },
+
+    onDone: (data) => {
+      finalData = data;
+
+      currentSessionId = data.session_id;
+      localStorage.setItem(SESSION_KEY, currentSessionId);
+
+      addHistoryTurn('user', message);
+      els.chatInput.value = '';
+
+      lastSourceDetails = data.source_details || [];
+
+      hideThinking();
+      showSubtitle();
+
+      // Mostrar texto completo final.
+      const reply = data.reply || accumulatedText;
+      els.subtitleText.textContent = reply;
+
+      setMood(data.mood || 'idle');
+
+      addHistoryTurn('assistant', reply);
+
+      // Reproducir audio si disponible y voz activada.
+      const audioUrl = data.audio_url || currentAudioUrl;
+      if (audioUrl) {
+        playResponseAudio(audioUrl);
+      } else {
+        setSpeaking(false);
+      }
+
+      setSendingState(false);
+    },
+
+    onError: async (err) => {
+      console.warn('Streaming error, attempting fallback:', err);
+
+      if (finalData) return; // Ya completado.
+
+      // Fallback a /api/chat si el streaming falló.
+      await handleSendFallback(message, generateAudio);
+    },
+  });
+}
+
+async function handleSendFallback(message, generateAudio) {
   try {
-    const data = await sendChat(message, currentSessionId);
+    const data = await sendChat(message, currentSessionId, generateAudio);
     currentSessionId = data.session_id;
     localStorage.setItem(SESSION_KEY, currentSessionId);
 
@@ -295,11 +487,15 @@ async function handleSend() {
     showSubtitle();
 
     setMood(data.mood || 'idle');
-    setSpeaking(true);
 
     typewriterReveal(data.reply, els.subtitleText, () => {
-      setSpeaking(false);
       addHistoryTurn('assistant', data.reply);
+
+      if (data.audio_url) {
+        playResponseAudio(data.audio_url);
+      } else {
+        setSpeaking(false);
+      }
     });
   } catch (err) {
     hideThinking();
@@ -317,6 +513,9 @@ function handleNewSession() {
   conversationHistory = [];
   lastSourceDetails = [];
 
+  stopAudio();
+  stopAudioReactiveLoop();
+
   els.historyList.textContent = '';
   els.historySection.classList.add('hidden');
   els.drawerHistoryList.textContent = '';
@@ -327,6 +526,10 @@ function handleNewSession() {
   setSpeaking(false);
   hideError();
   els.chatInput.value = '';
+
+  if (els.btnAudioToggle) els.btnAudioToggle.classList.add('hidden');
+  currentAudioUrl = null;
+
   els.chatInput.focus();
 }
 

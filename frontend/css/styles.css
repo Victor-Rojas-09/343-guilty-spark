@@ -758,3 +758,69 @@ body::before {
     font-size: 0.82rem;
   }
 }
+
+/* ========== AUDIO REACTIVE (Etapa 4) ========== */
+
+/*
+ * Custom properties controladas por avatar.js via requestAnimationFrame:
+ * --reactive-intensity: 0.3–1.0 (volumen)
+ * --reactive-scale: 1.0–1.12 (escala del halo)
+ * --reactive-brightness: 0.8–1.2 (brillo del avatar)
+ * --reactive-offset-y: vibración sutil en px
+ */
+
+.monitor-glow[data-speaking="true"]::before {
+  opacity: var(--reactive-intensity, 0.6);
+  transform: scale(var(--reactive-scale, 1));
+  transition: opacity 0.1s ease-out, transform 0.1s ease-out;
+}
+
+.monitor-glow[data-speaking="true"] #monitor-avatar {
+  filter: drop-shadow(0 0 12px rgba(30, 80, 180, 0.3))
+          drop-shadow(0 0 30px rgba(20, 50, 140, 0.15))
+          brightness(var(--reactive-brightness, 1));
+  transform: translateY(var(--reactive-offset-y, 0px));
+  transition: filter 0.1s ease-out;
+}
+
+/* Mood-specific reactive overrides */
+.monitor-glow[data-mood="enthusiastic"][data-speaking="true"]::before {
+  opacity: var(--reactive-intensity, 0.7);
+}
+
+.monitor-glow[data-mood="rampant"][data-speaking="true"]::before {
+  opacity: var(--reactive-intensity, 0.8);
+}
+
+/* ========== VOICE & AUDIO CONTROLS (Etapa 4) ========== */
+
+.voice-btn {
+  min-width: 80px;
+}
+
+.voice-btn.voice-off {
+  color: var(--text-dim);
+  border-color: var(--border-idle);
+  text-decoration: line-through;
+}
+
+.voice-btn:not(.voice-off) {
+  color: var(--accent-cyan);
+  border-color: var(--accent-blue-bright);
+}
+
+.audio-btn {
+  margin-top: 0.5rem;
+  font-size: 0.65rem;
+  padding: 0.3rem 0.75rem;
+  display: inline-block;
+}
+
+.audio-btn.hidden {
+  display: none;
+}
+
+.audio-btn:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}

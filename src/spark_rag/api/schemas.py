@@ -16,6 +16,10 @@ class ChatRequest(BaseModel):
         default=None,
         description="Sesión existente. Si se omite, el backend crea una nueva.",
     )
+    generate_audio: bool | None = Field(
+        default=None,
+        description="Solicitar generación de audio TTS. Si se omite, usa TTS_ENABLED.",
+    )
 
     @field_validator("message")
     @classmethod

@@ -12,7 +12,9 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from spark_rag import __version__
+from spark_rag.api.audio import router as audio_router
 from spark_rag.api.chat import router as chat_router
+from spark_rag.api.security import RateLimitExceeded
 from spark_rag.config import get_settings
 from spark_rag.db.connection import check_database
 from spark_rag.rag.errors import (
@@ -145,13 +147,19 @@ def check_chat_configuration() -> None:
 app = FastAPI(
     title="343 Guilty Spark // RAG",
     version=__version__,
-    description="Asistente conversacional con RAG: salud, chat, sesiones y frontend (Etapa 3).",
+    description="Asistente RAG: salud, chat, TTS, SSE y frontend (Etapa 4).",
     lifespan=lifespan,
 )
 
+_cors_origins = [
+    origin.strip()
+    for origin in get_settings().cors_origins.split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_cors_origins,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -164,6 +172,11 @@ async def spark_error_handler(_: Request, exc: SparkError) -> JSONResponse:
         type(exc), (503, "service_unavailable", "Servicio no disponible.")
     )
     return _error(status_code, error, detail)
+
+
+@app.exception_handler(RateLimitExceeded)
+async def rate_limit_error_handler(_: Request, exc: RateLimitExceeded) -> JSONResponse:
+    return exc.response
 
 
 @app.exception_handler(RequestValidationError)
@@ -204,6 +217,7 @@ def _active_llm_info() -> dict[str, object]:
 
 
 app.include_router(chat_router)
+app.include_router(audio_router)
 
 
 @app.get("/health")
@@ -258,6 +272,8 @@ def serve_background() -> FileResponse | JSONResponse:
 
 _frontend_dir = _resolve_frontend_dir()
 if _frontend_dir is not None:
-    app.mount("/", StaticFiles(directory=str(_frontend_dir), html=True), name="frontend")
+    app.mount(
+        "/", StaticFiles(directory=str(_frontend_dir), html=True), name="frontend"
+    )
 else:
     logger.info("Frontend no encontrado; no se sirven archivos estáticos.")

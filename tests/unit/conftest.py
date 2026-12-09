@@ -1,21 +1,3 @@
-collect_ignore = [
-    "test_api_chat.py",
-    "test_chain.py",
-    "test_cleaner.py",
-    "test_config.py",
-    "test_env_example.py",
-    "test_errors.py",
-    "test_evaluation.py",
-    "test_fallback.py",
-    "test_history.py",
-    "test_llm.py",
-    "test_llm_errors.py",
-    "test_loaders.py",
-    "test_metadata.py",
-    "test_mood.py",
-    "test_prompts.py",
-    "test_schemas.py",
-    "test_service.py",
-    "test_sources.py",
-    "test_structured.py",
-]
+# Tests re-habilitados para Etapa 4.
+# La causa original del ignore era una API key real en .env.example
+# que ha sido vaciada. Todos los tests usan fakes, sin servicios externos.
